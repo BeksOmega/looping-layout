@@ -1111,7 +1111,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
      *    2) The layout manager must be given the state.itemCount to properly calculate
      *       a scroll vector.
      */
-    private inner class LoopingSmoothScroller(
+    open class LoopingSmoothScroller(
         val context: Context,
         val state: RecyclerView.State
     ) : LinearSmoothScroller(context) {
