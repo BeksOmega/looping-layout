@@ -1122,6 +1122,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
          * deceleration.
          */
         public override fun onStart() {
+            super.onStart()
             when (val layoutManager = layoutManager) {
                 is LoopingLayoutManager -> {
                     // Based on the Material Design Guidelines, 500 ms should be plenty of time to decelerate.
@@ -1138,6 +1139,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
          * to lay out views the user can't see.
          */
         public override fun onStop() {
+            super.onStop()
             when (val layoutManager = layoutManager) {
                 is LoopingLayoutManager -> {
                     layoutManager.extraLayoutSpace = 0
