@@ -1122,10 +1122,15 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
          * deceleration.
          */
         public override fun onStart() {
-            // Based on the Material Design Guidelines, 500 ms should be plenty of time to decelerate.
-            val rate = calculateSpeedPerPixel(context.resources.displayMetrics)  // MS/Pixel
-            val time = 500  // MS.
-            (layoutManager as LoopingLayoutManager).extraLayoutSpace = (rate * time).toInt()
+            when (val layoutManager = layoutManager) {
+                is LoopingLayoutManager -> {
+                    // Based on the Material Design Guidelines, 500 ms should be plenty of time to decelerate.
+                    val rate = calculateSpeedPerPixel(context.resources.displayMetrics)  // MS/Pixel
+                    val time = 500  // MS.
+                    layoutManager.extraLayoutSpace = (rate * time).toInt()
+                }
+                else -> logLayoutManagerWarning()
+            }
         }
 
         /**
@@ -1133,16 +1138,28 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
          * to lay out views the user can't see.
          */
         public override fun onStop() {
-            (layoutManager as LoopingLayoutManager).extraLayoutSpace = 0
+            when (val layoutManager = layoutManager) {
+                is LoopingLayoutManager -> {
+                    layoutManager.extraLayoutSpace = 0
+                }
+                else -> logLayoutManagerWarning()
+            }
         }
 
         public override fun computeScrollVectorForPosition(targetPosition: Int): PointF? {
-            val layoutManager = layoutManager  // Enables smart cast.
-            if (layoutManager is LoopingLayoutManager) {
-                return layoutManager.computeScrollVectorForPosition(targetPosition, state.itemCount)
+            return when (val layoutManager = layoutManager) {
+                is LoopingLayoutManager -> {
+                    layoutManager.computeScrollVectorForPosition(targetPosition, state.itemCount)
+                }
+                else -> {
+                    logLayoutManagerWarning()
+                    null
+                }
             }
+        }
+
+        private fun logLayoutManagerWarning() {
             Log.w(TAG, "A LoopingSmoothScroller should only be attached to a LoopingLayoutManager.")
-            return null
         }
     }
 
