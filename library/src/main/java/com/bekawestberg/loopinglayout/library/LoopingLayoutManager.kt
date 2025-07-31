@@ -1142,7 +1142,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
             super.onStop()
             when (val layoutManager = layoutManager) {
                 is LoopingLayoutManager -> {
-                    layoutManager.extraLayoutSpace = 0
+                    layoutManager.extraLayoutSpace = 1
                 }
                 else -> logLayoutManagerWarning()
             }
