@@ -1126,9 +1126,9 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
             when (val layoutManager = layoutManager) {
                 is LoopingLayoutManager -> {
                     // Based on the Material Design Guidelines, 500 ms should be plenty of time to decelerate.
-                    val rate = calculateSpeedPerPixel(context.resources.displayMetrics)  // MS/Pixel
-                    val time = 500  // MS.
-                    layoutManager.extraLayoutSpace = (rate * time).toInt()
+                    val rate = calculateSpeedPerPixel(context.resources.displayMetrics) // ms/pixel
+                    val time = 500 // ms
+                    layoutManager.extraLayoutSpace = (time / rate).toInt()
                 }
                 else -> logLayoutManagerWarning()
             }
