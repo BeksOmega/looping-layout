@@ -25,7 +25,7 @@ pre-commit install
 
 ## Verification commands (matching CI)
 
-Before committing or pushing, run the same static checks that `.github/workflows/lint.yml` runs in CI:
+Before committing or pushing, run the same checks that `.github/workflows/pull_request.yml` runs in CI:
 
 ```bash
 # Auto-format Kotlin, Gradle, YAML, and Markdown files
@@ -37,11 +37,11 @@ Before committing or pushing, run the same static checks that `.github/workflows
 # Run strict Android Lint across :library and :test (warnings are treated as errors)
 ./gradlew lintDebug
 
-# Run the exact combined CI check
+# Run the exact combined lint job from CI
 ./gradlew spotlessCheck lintDebug --stacktrace
 
-# Build debug artifacts and verify compilation
-./gradlew assembleDebug
+# Run JVM unit tests, API check, and build debug, release, and instrumentation test artifacts
+./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:lint :library:apiCheck
 ```
 
 ## Guardrails
