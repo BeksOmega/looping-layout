@@ -1,0 +1,78 @@
+public final class com/bekawestberg/loopinglayout/library/DirectionDecidersKt {
+	public static final fun addViewsAtAnchorEdge (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;I)I
+	public static final fun addViewsAtOptAnchorEdge (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;I)I
+	public static final fun defaultDecider (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;I)I
+	public static final fun estimateShortestRoute (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;I)I
+}
+
+public class com/bekawestberg/loopinglayout/library/LoopingLayoutManager : androidx/recyclerview/widget/RecyclerView$LayoutManager, androidx/recyclerview/widget/RecyclerView$SmoothScroller$ScrollVectorProvider {
+	public static final field Companion Lcom/bekawestberg/loopinglayout/library/LoopingLayoutManager$Companion;
+	public static final field HORIZONTAL I
+	public static final field TOWARDS_BOTTOM_RIGHT I
+	public static final field TOWARDS_HIGHER_INDICES I
+	public static final field TOWARDS_LOWER_INDICES I
+	public static final field TOWARDS_TOP_LEFT I
+	public static final field VERTICAL I
+	public fun <init> (Landroid/content/Context;)V
+	public fun <init> (Landroid/content/Context;I)V
+	public fun <init> (Landroid/content/Context;IZ)V
+	public synthetic fun <init> (Landroid/content/Context;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;II)V
+	public fun canScrollHorizontally ()Z
+	public fun canScrollVertically ()Z
+	public fun computeHorizontalScrollExtent (Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public fun computeHorizontalScrollOffset (Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public fun computeHorizontalScrollRange (Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public fun computeScrollVectorForPosition (I)Landroid/graphics/PointF;
+	public fun computeVerticalScrollExtent (Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public fun computeVerticalScrollOffset (Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public fun computeVerticalScrollRange (Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public final fun convertAdapterDirToMovementDir (I)I
+	public final fun convertMovementDirToAdapterDir (I)I
+	public final fun findFirstCompletelyVisibleItemPosition ()I
+	public final fun findFirstVisibleItemPosition ()I
+	public final fun findLastCompletelyVisibleItemPosition ()I
+	public final fun findLastVisibleItemPosition ()I
+	public fun findViewByPosition (I)Landroid/view/View;
+	public final fun findViewByPosition (ILkotlin/jvm/functions/Function2;)Landroid/view/View;
+	public fun generateDefaultLayoutParams ()Landroidx/recyclerview/widget/RecyclerView$LayoutParams;
+	public final fun getAnchorIndex ()I
+	public final fun getBottomRightIndex ()I
+	public final fun getLayoutHeight ()I
+	public final fun getLayoutWidth ()I
+	public final fun getOptAnchorIndex ()I
+	public final fun getOrientation ()I
+	public final fun getReverseLayout ()Z
+	public final fun getSmoothScrollDirectionDecider ()Lkotlin/jvm/functions/Function3;
+	public final fun getTopLeftIndex ()I
+	public fun isAutoMeasureEnabled ()Z
+	public final fun isLayoutRTL ()Z
+	public fun onInitializeAccessibilityEvent (Landroidx/recyclerview/widget/RecyclerView$Recycler;Landroidx/recyclerview/widget/RecyclerView$State;Landroid/view/accessibility/AccessibilityEvent;)V
+	public fun onLayoutChildren (Landroidx/recyclerview/widget/RecyclerView$Recycler;Landroidx/recyclerview/widget/RecyclerView$State;)V
+	public fun onLayoutCompleted (Landroidx/recyclerview/widget/RecyclerView$State;)V
+	public fun onRestoreInstanceState (Landroid/os/Parcelable;)V
+	public fun onSaveInstanceState ()Landroid/os/Parcelable;
+	public fun scrollHorizontallyBy (ILandroidx/recyclerview/widget/RecyclerView$Recycler;Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public fun scrollToPosition (I)V
+	public final fun scrollToPosition (ILkotlin/jvm/functions/Function3;)V
+	public fun scrollVerticallyBy (ILandroidx/recyclerview/widget/RecyclerView$Recycler;Landroidx/recyclerview/widget/RecyclerView$State;)I
+	public final fun setOrientation (I)V
+	public final fun setReverseLayout (Z)V
+	public final fun setSmoothScrollDirectionDecider (Lkotlin/jvm/functions/Function3;)V
+	public fun smoothScrollToPosition (Landroidx/recyclerview/widget/RecyclerView;Landroidx/recyclerview/widget/RecyclerView$State;I)V
+}
+
+public final class com/bekawestberg/loopinglayout/library/LoopingLayoutManager$Companion {
+}
+
+public final class com/bekawestberg/loopinglayout/library/LoopingSnapHelper : androidx/recyclerview/widget/LinearSnapHelper {
+	public fun <init> ()V
+	public fun findTargetSnapPosition (Landroidx/recyclerview/widget/RecyclerView$LayoutManager;II)I
+}
+
+public final class com/bekawestberg/loopinglayout/library/ViewPickersKt {
+	public static final fun childClosestToAnchorEdge (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;)Landroid/view/View;
+	public static final fun childClosestToMiddle (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;)Landroid/view/View;
+	public static final fun defaultPicker (ILcom/bekawestberg/loopinglayout/library/LoopingLayoutManager;)Landroid/view/View;
+}
+

@@ -36,8 +36,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run JVM unit tests and assemble debug & test APKs
-        run: ./gradlew test assembleDebug assembleAndroidTest
+      - name: Run JVM unit tests, lint, API check, and assemble builds
+        run: ./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:lint :library:apiCheck
 
   instrumentation-tests:
     name: Espresso Instrumentation Tests

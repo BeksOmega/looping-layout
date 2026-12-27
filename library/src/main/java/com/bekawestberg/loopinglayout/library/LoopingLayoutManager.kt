@@ -35,7 +35,7 @@ import androidx.recyclerview.widget.RecyclerView.LayoutParams
 import java.lang.Math.min
 import kotlin.math.abs
 
-open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.ScrollVectorProvider {
+public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.ScrollVectorProvider {
 
     /**
      * Describes the way the layout should be... laid out. Anchor index, anchor edge, and scroll
@@ -69,25 +69,25 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         get() = height - paddingTop - paddingBottom
 
     /** Describes the adapter index of the view in the top/left -most position. */
-    public var topLeftIndex = 0
+    public var topLeftIndex: Int = 0
         private set
 
     /** Describes the adapter index of the view in the bottom/right -most position. */
-    public var bottomRightIndex = 0
+    public var bottomRightIndex: Int = 0
         private set
 
     /**
      * The adapter index of the view at the edge of the layout where the 0th item was
      * originally laid out.
      */
-    public val anchorIndex
+    public val anchorIndex: Int
         get() = getInitialIndex(getMovementDirectionFromAdapterDirection(TOWARDS_LOWER_INDICES))
 
     /**
      * The adapter index of the view at the edge of the layout *opposite* the edge where the 0th
      * item was originally laid out.
      */
-    public val optAnchorIndex
+    public val optAnchorIndex: Int
         get() = getInitialIndex(getMovementDirectionFromAdapterDirection(TOWARDS_HIGHER_INDICES))
 
     /**
@@ -146,7 +146,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
      * was in a RTL Horizontal state, and this property were true, the views would be laid out
      * from left to right.
      */
-    public var reverseLayout = false
+    public var reverseLayout: Boolean = false
         set(reverseLayout) {
             if (reverseLayout == this.reverseLayout) {
                 return
@@ -1289,41 +1289,41 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
     }
 
-    companion object {
+    public companion object {
 
         private const val TAG = "LoopingLayoutManager"
         private const val DEBUG = false
 
-        public const val HORIZONTAL = OrientationHelper.HORIZONTAL
-        public const val VERTICAL = OrientationHelper.VERTICAL
+        public const val HORIZONTAL: Int = OrientationHelper.HORIZONTAL
+        public const val VERTICAL: Int = OrientationHelper.VERTICAL
 
         /**
          * Describes the user scrolling towards the top/left of the screen. NOTE: this does *not*
          * describe the direction views are moving in. The user is trying to see new views at the
          * top/left.
          */
-        public const val TOWARDS_TOP_LEFT = -1
+        public const val TOWARDS_TOP_LEFT: Int = -1
 
         /**
          * Describes the user scrolling towards the bottom/right of the screen. NOTE: this does
          * *not* describe the direction views are moving in. The user is trying to see new views
          * at the bottom/right.
          */
-        public const val TOWARDS_BOTTOM_RIGHT = 1
+        public const val TOWARDS_BOTTOM_RIGHT: Int = 1
 
         /**
          * Describes the direction we need to traverse view indices in to get to larger adapter indices.
          * In this case we need to traverse the views backwards (Max -> 0) to get to higher adapter
          * indices.
          */
-        public const val TOWARDS_LOWER_INDICES = -1
+        public const val TOWARDS_LOWER_INDICES: Int = -1
 
         /**
          * Describes the direction we need to traverse view indices in to get to larger adapter indices.
          * In this case we need to traverse the views forwards (0 -> Max) to get to higher adapter
          * indices.
          */
-        public const val TOWARDS_HIGHER_INDICES = 1
+        public const val TOWARDS_HIGHER_INDICES: Int = 1
 
         /**
          * A constant returned by the [computeScrollOffset] function so that accessibility knows
