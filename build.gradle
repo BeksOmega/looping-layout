@@ -5,7 +5,7 @@ buildscript {
 
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.4.2'
@@ -19,6 +19,11 @@ buildscript {
 
 plugins {
     id("io.github.gradle-nexus.publish-plugin") version "1.3.0"
+    id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.14.0"
+}
+
+apiValidation {
+    ignoredProjects.add("test")
 }
 
 apply from: "${rootDir}/scripts/publish-root.gradle"
@@ -27,7 +32,7 @@ apply from: "${rootDir}/scripts/publish-root.gradle"
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
 }
 

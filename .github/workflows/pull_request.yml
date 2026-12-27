@@ -1,20 +1,31 @@
 name: Pull Request CI
 
-#on:
-#  pull_request:
-#    branches:
-#      - 'develop'
-#      - 'master'
+on:
+  pull_request:
+    branches:
+      - 'develop'
+      - 'master'
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v1
-      - name: Build with Gradle
-        uses: vgaidarji/android-github-actions-build@v1.0.1
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          args: "sdkmanager 'platforms;android-29' 'build-tools;29.0.2' && ./gradlew assembleDebug"
+          distribution: 'temurin'
+          # Gradle 7.5 / AGP 7.4.2 require JDK 17 (upgrade to JDK 21 after upgrading Gradle).
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, lint, and verify API compatibility
+        run: ./gradlew :library:assembleRelease :test:assembleDebug :test:assembleDebugAndroidTest :library:lint :library:apiCheck
 
