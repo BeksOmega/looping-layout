@@ -27,7 +27,6 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
-import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.OrientationHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -159,7 +158,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
      * Returns true if we are in RTL mode, false otherwise.
      */
     public val isLayoutRTL: Boolean
-        get() = layoutDirection == ViewCompat.LAYOUT_DIRECTION_RTL
+        get() = layoutDirection == View.LAYOUT_DIRECTION_RTL
 
     public override fun isAutoMeasureEnabled(): Boolean {
         return true
