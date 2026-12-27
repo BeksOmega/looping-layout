@@ -29,18 +29,65 @@ android {
     }
 
     namespace = 'com.bekawestberg.loopinglayout.library'
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        disable 'GradleDependency', 'OldTargetApi'
+        explainIssues = true
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
 }
 
 kotlin {
+    explicitApi()
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+    abiValidation {
+        enabled = true
+        referenceDumpDir = layout.projectDirectory.dir("api")
+        filters {
+            exclude {
+                byNames.add("com.bekawestberg.loopinglayout.library.BuildConfig")
+            }
+        }
+    }
+}
+
+// AGP 9 built-in Kotlin does not yet automatically wire Android library classes into Kotlin's
+// built-in ABI validation dump task, so wire the release Kotlin compilation output explicitly.
+tasks.named("internalDumpKotlinAbi", org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiDumpTaskImpl).configure {
+    def releaseClasses = tasks.named("compileReleaseKotlin").map { it.outputs.files }
+    jvm.add(new org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiDumpTaskImpl.JvmTargetInfo("", files(releaseClasses)))
+    dependsOn("compileReleaseKotlin")
+}
+
+tasks.register("apiCheck") {
+    group = "verification"
+    description = "Checks that the public binary API matches the reference dump in api/library.api."
+    dependsOn("checkKotlinAbi")
+}
+
+tasks.register("apiDump") {
+    group = "verification"
+    description = "Updates the reference public binary API dump in api/library.api."
+    dependsOn("updateKotlinAbi")
 }
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation 'androidx.core:core-ktx:1.9.0'
     implementation 'androidx.recyclerview:recyclerview:1.3.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.10.3'
+    testImplementation 'androidx.test:core:1.5.0'
 }
 
 ext {

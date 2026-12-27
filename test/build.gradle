@@ -24,6 +24,14 @@ android {
         }
     }
     namespace = 'com.bekawestberg.loopinglayout.test'
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        disable 'GradleDependency', 'OldTargetApi'
+        explainIssues = true
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 kotlin {

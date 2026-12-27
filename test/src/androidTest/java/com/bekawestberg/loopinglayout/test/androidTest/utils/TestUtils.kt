@@ -14,10 +14,8 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test.androidTest.utils
 
-import android.util.Log
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso
@@ -31,29 +29,34 @@ internal fun setLayoutManager(direction: Int, reverseLayout: Boolean): LoopingLa
     val context = InstrumentationRegistry.getInstrumentation().targetContext
     val layoutManager = LoopingLayoutManager(context, direction, reverseLayout)
     Espresso.onView(ViewMatchers.withId(R.id.recycler))
-            .perform(RecyclerViewActions.setLayoutManager(layoutManager))
+        .perform(RecyclerViewActions.setLayoutManager(layoutManager))
     return layoutManager
 }
 
 internal fun setAdapter(data: Array<String>, sizes: Array<Int>? = null): AdapterGeneric {
     val adapter = AdapterGeneric(data, sizes)
     Espresso.onView(ViewMatchers.withId(R.id.recycler))
-            .perform(RecyclerViewActions.setAdapter(
-                     adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>))
+        .perform(
+            RecyclerViewActions.setAdapter(
+                adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>
+            )
+        )
     return adapter
 }
 
 internal fun setRtl() {
     Espresso.onView(ViewMatchers.withId(R.id.main_activity)).perform(
-            LayoutDirectionActions.setLayoutDirection(ViewCompat.LAYOUT_DIRECTION_RTL))
+        LayoutDirectionActions.setLayoutDirection(ViewCompat.LAYOUT_DIRECTION_RTL)
+    )
 }
 
 // Replicated int extensions for testing.
 internal fun Int.loop(amount: Int, count: Int): Int {
-    var newVal = this + amount;
-    newVal %= count;
-    if (newVal < 0)
+    var newVal = this + amount
+    newVal %= count
+    if (newVal < 0) {
         newVal += count
+    }
     return newVal
 }
 
