@@ -27,6 +27,7 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.OrientationHelper
@@ -173,12 +174,16 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     public override fun onSaveInstanceState(): Parcelable? {
         // All of this information is based on keeping the item currently at the anchor edge
         // at the anchor edge.
+        if (childCount == 0) {  // Occurs if the screen is off on startup.
+            return null
+        }
         val direction = getMovementDirectionFromAdapterDirection(TOWARDS_LOWER_INDICES)
-        return if (childCount == 0) {  // Occurs if the screen is off on startup.
+        val initialIndex = getInitialIndex(direction)
+        return if (initialIndex == RecyclerView.NO_POSITION) {
             null
         } else {
             LayoutRequest(
-                    anchorIndex = getInitialIndex(direction),
+                    anchorIndex = initialIndex,
                     scrollOffset = getInitialItem(direction).hiddenSize)
         }
     }
@@ -1130,26 +1135,37 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     /**
      * Holds the data necessary to re-layout the recycler.
      */
-    private class LayoutRequest() : Parcelable {
+    @VisibleForTesting
+    internal class LayoutRequest() : Parcelable {
+        private var _anchorIndex: Int = RecyclerView.NO_POSITION
+
         /**
          * The target adapter index we want to layout at the edge associated with the adapterDirection
          */
-        public var anchorIndex: Int = RecyclerView.NO_POSITION
+        public var anchorIndex: Int
             get() {
                 if (!hasBeenInitialized) throw Exception("LayoutRequest has not been initialized.")
-                return field
+                return _anchorIndex
             }
-            private set
+            private set(value) {
+                _anchorIndex = value
+            }
+
+        private var _scrollOffset: Int = 0
 
         /**
          * The amount (in pixels) of the view associated with the anchorIndex that should be hidden.
          */
-        public var scrollOffset: Int = 0
+        public var scrollOffset: Int
             get() {
                 if (!hasBeenInitialized) throw Exception("LayoutRequest has not been initialized.")
-                return field
+                return _scrollOffset
             }
-            private set
+            private set(value) {
+                _scrollOffset = value
+            }
+
+        private var _adapterDirection: Int = TOWARDS_LOWER_INDICES
 
         /**
          * Tells us which edge the view associated with the [anchorIndex] should be laid out at. If
@@ -1157,12 +1173,14 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
          * associated with the zero adapter index was originally laid out at. If it is
          * [TOWARDS_HIGHER_INDICES] it will be the opposite edge.
          */
-        public var adapterDirection: Int = TOWARDS_LOWER_INDICES
+        public var adapterDirection: Int
             get() {
                 if (!hasBeenInitialized) throw Exception("LayoutRequest has not been initialized.")
-                return field
+                return _adapterDirection
             }
-            private set
+            private set(value) {
+                _adapterDirection = value
+            }
 
         /**
          * A directional decider used to pick a direction to "move" in if one was not provided
@@ -1178,9 +1196,10 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         private var hasBeenInitialized = false
 
         public constructor(parcel: Parcel) : this() {
-            anchorIndex = parcel.readInt()
-            scrollOffset = parcel.readInt()
-            adapterDirection = parcel.readInt()
+            _anchorIndex = parcel.readInt()
+            _scrollOffset = parcel.readInt()
+            _adapterDirection = parcel.readInt()
+            hasBeenInitialized = parcel.readInt() != 0
         }
 
         public constructor(
@@ -1242,9 +1261,10 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
 
         public override fun writeToParcel(parcel: Parcel, flags: Int) {
-            parcel.writeInt(anchorIndex)
-            parcel.writeInt(scrollOffset)
-            parcel.writeInt(adapterDirection)
+            parcel.writeInt(_anchorIndex)
+            parcel.writeInt(_scrollOffset)
+            parcel.writeInt(_adapterDirection)
+            parcel.writeInt(if (hasBeenInitialized) 1 else 0)
         }
 
         public override fun describeContents(): Int {
