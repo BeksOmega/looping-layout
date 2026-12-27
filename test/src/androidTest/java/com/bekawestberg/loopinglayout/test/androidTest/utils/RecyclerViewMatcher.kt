@@ -14,14 +14,11 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test.androidTest.utils
 
 import android.view.View
-
 import androidx.recyclerview.widget.RecyclerView
 import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
-
 import org.hamcrest.Description
 import org.hamcrest.Matcher
 import org.hamcrest.TypeSafeMatcher
@@ -62,21 +59,23 @@ class RecyclerViewMatcher(private val recyclerViewId: Int) {
                     val vh = recyclerView.findViewHolderForAdapterPosition(position)
                     if (vh != null) correctView = vh.itemView else return false
                 }
-                return view === correctView;
+                return view === correctView
             }
         }
     }
 
     fun atAdapterPosViaManager(
-            position: Int,
-            strategy: ((pos: Int, layoutManager: LoopingLayoutManager) -> View?)? = null
+        position: Int,
+        strategy: ((pos: Int, layoutManager: LoopingLayoutManager) -> View?)? = null,
     ): Matcher<View> {
         return object : TypeSafeMatcher<View>() {
             var correctView: View? = null
 
             override fun describeTo(description: Description) {
-                description.appendText("Trying to find child at position $position in adapter via" +
-                        "the layout manager.")
+                description.appendText(
+                    "Trying to find child at position $position in adapter via" +
+                        "the layout manager.",
+                )
             }
 
             public override fun matchesSafely(view: View): Boolean {
@@ -84,7 +83,7 @@ class RecyclerViewMatcher(private val recyclerViewId: Int) {
                     val recyclerView = view.rootView.findViewById<RecyclerView>(recyclerViewId)
                     val v = if (strategy != null && recyclerView.layoutManager is LoopingLayoutManager) {
                         (recyclerView.layoutManager as LoopingLayoutManager)
-                                .findViewByPosition(position, strategy)
+                            .findViewByPosition(position, strategy)
                     } else {
                         recyclerView.layoutManager?.findViewByPosition(position)
                     }

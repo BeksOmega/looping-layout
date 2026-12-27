@@ -1,14 +1,12 @@
 package com.bekawestberg.loopinglayout.test.androidTest.utils
 
 import android.graphics.Rect
-import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
 import androidx.test.espresso.AmbiguousViewMatcherException
 import androidx.test.espresso.NoMatchingViewException
 import androidx.test.espresso.ViewAssertion
-import androidx.test.espresso.assertion.PositionAssertions
 import androidx.test.espresso.core.internal.deps.guava.base.Preconditions
 import androidx.test.espresso.core.internal.deps.guava.base.Predicate
 import androidx.test.espresso.core.internal.deps.guava.collect.Iterables
@@ -19,7 +17,7 @@ import androidx.test.espresso.util.TreeIterables.breadthFirstViewTraversal
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.Matcher
 import org.hamcrest.StringDescription
-import java.util.*
+import java.util.Locale
 
 object ViewAssertions {
 
@@ -44,30 +42,38 @@ object ViewAssertions {
     }
 
     internal fun relativePositionOf(
-            viewMatcher: Matcher<View>, position: Position): ViewAssertion {
+        viewMatcher: Matcher<View>,
+        position: Position,
+    ): ViewAssertion {
         checkNotNull(viewMatcher)
         return ViewAssertion { foundView, noViewException ->
             val description = StringDescription()
             if (noViewException != null) {
                 description.appendText(
-                        String.format(
-                                Locale.ROOT,
-                                "' check could not be performed because view '%s' was not found.\n",
-                                noViewException.viewMatcherDescription))
+                    String.format(
+                        Locale.ROOT,
+                        "' check could not be performed because view '%s' was not found.\n",
+                        noViewException.viewMatcherDescription,
+                    ),
+                )
                 throw noViewException
             } else {
                 description
-                        .appendText("View:")
-                        .appendText(HumanReadables.describe(foundView))
-                        .appendText(" is not ")
-                        .appendText(position.toString())
-                        .appendText(" view ")
-                        .appendText(viewMatcher.toString())
+                    .appendText("View:")
+                    .appendText(HumanReadables.describe(foundView))
+                    .appendText(" is not ")
+                    .appendText(position.toString())
+                    .appendText(" view ")
+                    .appendText(viewMatcher.toString())
                 assertThat<Boolean>(
-                        description.toString(),
-                        isRelativePosition(
-                                foundView, findView(viewMatcher, getTopViewGroup(foundView)), position),
-                        `is`<Boolean>(true))
+                    description.toString(),
+                    isRelativePosition(
+                        foundView,
+                        findView(viewMatcher, getTopViewGroup(foundView)),
+                        position,
+                    ),
+                    `is`<Boolean>(true),
+                )
             }
         }
     }
@@ -82,21 +88,21 @@ object ViewAssertions {
             if (matchedView != null) {
                 // Ambiguous!
                 throw AmbiguousViewMatcherException.Builder()
-                        .withRootView(root)
-                        .withViewMatcher(toView)
-                        .withView1(matchedView)
-                        .withView2(matchedViewIterator.next())
-                        .withOtherAmbiguousViews(*(Iterators.toArray(matchedViewIterator, View::class.java) as Array<out View>))
-                        .build()
+                    .withRootView(root)
+                    .withViewMatcher(toView)
+                    .withView1(matchedView)
+                    .withView2(matchedViewIterator.next())
+                    .withOtherAmbiguousViews(*(Iterators.toArray(matchedViewIterator, View::class.java) as Array<out View>))
+                    .build()
             } else {
                 matchedView = matchedViewIterator.next()
             }
         }
         if (matchedView == null) {
             throw NoMatchingViewException.Builder()
-                    .withViewMatcher(toView)
-                    .withRootView(root)
-                    .build()
+                .withViewMatcher(toView)
+                .withRootView(root)
+                .build()
         }
         return matchedView
     }
@@ -120,16 +126,18 @@ object ViewAssertions {
         view2.getLocationOnScreen(location2)
 
         val rect1 = Rect(
-                location1[0] + view1.paddingLeft,
-                location1[1] + view1.paddingTop,
-                location1[0] + view1.width - view1.paddingRight,
-                location1[1] + view1.height - view1.paddingBottom)
+            location1[0] + view1.paddingLeft,
+            location1[1] + view1.paddingTop,
+            location1[0] + view1.width - view1.paddingRight,
+            location1[1] + view1.height - view1.paddingBottom,
+        )
 
         val rect2 = Rect(
-                location2[0] + view2.paddingLeft,
-                location2[1] + view2.paddingTop,
-                location2[0] + view2.width - view2.paddingRight,
-                location2[1] + view2.height - view2.paddingBottom)
+            location2[0] + view2.paddingLeft,
+            location2[1] + view2.paddingTop,
+            location2[0] + view2.width - view2.paddingRight,
+            location2[1] + view2.height - view2.paddingBottom,
+        )
 
         when (position) {
             Position.LEFT_PADDING -> return rect1.left == rect2.left

@@ -8,7 +8,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
-import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 import com.bekawestberg.loopinglayout.library.addViewsAtOptAnchorEdge
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions
 import com.bekawestberg.loopinglayout.test.androidTest.utils.ViewAssertions.isBottomAlignedWithPadding
@@ -32,15 +31,16 @@ import org.junit.runner.RunWith
 class ScrollToAtOptAnchorTest {
 
     internal var TAG = "ScrollToAtOptAnchorTest"
+
     // The width of the item associated with adapter index 0.
     private val TARGET_SIZE = 100
+
     // Makes the non-target view a little bit wider than the recycler so that
     // the target is totally hidden.
     private val EXTRA_FILLER_SIZE = 50
 
-    private val HORIZ = RecyclerView.HORIZONTAL;
-    private val VERT = RecyclerView.VERTICAL;
-
+    private val HORIZ = RecyclerView.HORIZONTAL
+    private val VERT = RecyclerView.VERTICAL
 
     @get:Rule
     var activityRule = ActivityTestRule(ActivityGeneric::class.java)
@@ -77,14 +77,14 @@ class ScrollToAtOptAnchorTest {
         // |- T ---- F -|--
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the left.
-                // -|T ---- F --|-
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
-                // --|- F ---- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T only partially visible on the left.
+            // -|T ---- F --|-
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
+            // --|- F ---- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -94,11 +94,11 @@ class ScrollToAtOptAnchorTest {
         // |---- F ---- T|-
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // --|- F ---- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // --|- F ---- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -108,14 +108,14 @@ class ScrollToAtOptAnchorTest {
         // |- T ----- F -|---
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T just outside the right edge.
-                // |----- F ----|- T -
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
-                // ---|- F ----- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T just outside the right edge.
+            // |----- F ----|- T -
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
+            // ---|- F ----- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -125,11 +125,11 @@ class ScrollToAtOptAnchorTest {
         // |----- F ----|- T -
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // ---|- F ----- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // ---|- F ----- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -139,14 +139,14 @@ class ScrollToAtOptAnchorTest {
         // --|- F ---- T -|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the right.
-                // -|-- F ---- T|-
-                .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
-                // |- T ---- F -|--
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T only partially visible on the right.
+            // -|-- F ---- T|-
+            .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
+            // |- T ---- F -|--
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -156,11 +156,11 @@ class ScrollToAtOptAnchorTest {
         // -|T ---- F ----|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // |- T ---- F-|--
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // |- T ---- F-|--
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -170,14 +170,14 @@ class ScrollToAtOptAnchorTest {
         // ---|- F ----- T -|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T just outside the left edge.
-                // - T -|---- F -----|
-                .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + EXTRA_FILLER_SIZE)))
-                // |- T ----- F -|---
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T just outside the left edge.
+            // - T -|---- F -----|
+            .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + EXTRA_FILLER_SIZE)))
+            // |- T ----- F -|---
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -187,11 +187,11 @@ class ScrollToAtOptAnchorTest {
         // - T -|---- F -----|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // |- T ----- F -|---
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // |- T ----- F -|---
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -202,14 +202,14 @@ class ScrollToAtOptAnchorTest {
         // --|- F ---- T -|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the right.
-                // -|-- F ---- T|-
-                .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
-                // |- T ---- F -|--
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T only partially visible on the right.
+            // -|-- F ---- T|-
+            .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
+            // |- T ---- F -|--
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -220,11 +220,11 @@ class ScrollToAtOptAnchorTest {
         // -|T ---- F ----|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // |- T ---- F-|--
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // |- T ---- F-|--
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -235,14 +235,14 @@ class ScrollToAtOptAnchorTest {
         // ---|- F ----- T -|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T just outside the left edge.
-                // - T -|---- F -----|
-                .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + EXTRA_FILLER_SIZE)))
-                // |- T ----- F -|---
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T just outside the left edge.
+            // - T -|---- F -----|
+            .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + EXTRA_FILLER_SIZE)))
+            // |- T ----- F -|---
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -253,11 +253,11 @@ class ScrollToAtOptAnchorTest {
         // - T -|---- F -----|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // |- T ----- F -|---
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // |- T ----- F -|---
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -268,14 +268,14 @@ class ScrollToAtOptAnchorTest {
         // |- T ---- F -|--
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the left.
-                // -|T ---- F --|-
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
-                // --|- F ---- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T only partially visible on the left.
+            // -|T ---- F --|-
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
+            // --|- F ---- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -286,11 +286,11 @@ class ScrollToAtOptAnchorTest {
         // |---- F ---- T|-
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // --|- F ---- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // --|- F ---- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -301,14 +301,14 @@ class ScrollToAtOptAnchorTest {
         // |- T ----- F -|---
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T just outside the right edge.
-                // |----- F ----|- T -
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
-                // ---|- F ----- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T just outside the right edge.
+            // |----- F ----|- T -
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
+            // ---|- F ----- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -319,11 +319,11 @@ class ScrollToAtOptAnchorTest {
         // |----- F ----|- T -
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // ---|- F ----- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // ---|- F ----- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -333,14 +333,14 @@ class ScrollToAtOptAnchorTest {
         // |- T ---- F -|--
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the at the top.
-                // -|T ---- F --|-
-                .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE / 2))
-                // --|- F ---- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T only partially visible on the at the top.
+            // -|T ---- F --|-
+            .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE / 2))
+            // --|- F ---- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -350,11 +350,11 @@ class ScrollToAtOptAnchorTest {
         // |---- F ---- T|-
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // --|- F ---- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // --|- F ---- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -364,14 +364,14 @@ class ScrollToAtOptAnchorTest {
         // |- T ----- F -|---
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // Make T just outside the bottom edge.
-                // |----- F ----|- T -
-                .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE))
-                // ---|- F ----- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T just outside the bottom edge.
+            // |----- F ----|- T -
+            .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE))
+            // ---|- F ----- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -381,11 +381,11 @@ class ScrollToAtOptAnchorTest {
         // |----- F ----|- T -
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // ---|- F ----- T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // ---|- F ----- T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -395,14 +395,14 @@ class ScrollToAtOptAnchorTest {
         // ---|- F ----- T -|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the bottom.
-                // -|-- F ---- T|-
-                .perform(RecyclerViewActions.scrollBy(y = -TARGET_SIZE / 2))
-                // |- T ---- F -|--
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T only partially visible on the bottom.
+            // -|-- F ---- T|-
+            .perform(RecyclerViewActions.scrollBy(y = -TARGET_SIZE / 2))
+            // |- T ---- F -|--
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -412,11 +412,11 @@ class ScrollToAtOptAnchorTest {
         // -|T ---- F ----|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // |- T ---- F-|--
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // |- T ---- F-|--
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -426,14 +426,14 @@ class ScrollToAtOptAnchorTest {
         // ---|- F ----- T -|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Make T just outside the top edge.
-                // - T -|---- F -----|
-                .perform(RecyclerViewActions.scrollBy(y = -(TARGET_SIZE + EXTRA_FILLER_SIZE)))
-                // |- T ----- F -|---
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
+            // Make T just outside the top edge.
+            // - T -|---- F -----|
+            .perform(RecyclerViewActions.scrollBy(y = -(TARGET_SIZE + EXTRA_FILLER_SIZE)))
+            // |- T ----- F -|---
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -443,11 +443,11 @@ class ScrollToAtOptAnchorTest {
         // - T -|---- F -----|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // |- T ----- F -|---
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
+            // |- T ----- F -|---
+            .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 

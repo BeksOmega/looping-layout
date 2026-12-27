@@ -21,6 +21,13 @@ android {
         }
     }
     namespace 'com.bekawestberg.loopinglayout.test'
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        explainIssues = true
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 dependencies {

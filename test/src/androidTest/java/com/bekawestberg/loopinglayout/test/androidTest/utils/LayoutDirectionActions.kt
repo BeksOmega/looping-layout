@@ -14,17 +14,13 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test.androidTest.utils
 
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-
 import android.view.View
-
 import androidx.core.view.ViewCompat
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
-
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import org.hamcrest.Matcher
 
 object LayoutDirectionActions {
@@ -48,8 +44,8 @@ object LayoutDirectionActions {
                 val width = view.width
                 ViewCompat.setLayoutDirection(view, layoutDirection)
                 view.measure(
-                        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+                    View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
                 )
                 view.layout(view.left, view.top, view.right, view.bottom)
 

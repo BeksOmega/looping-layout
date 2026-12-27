@@ -21,7 +21,7 @@ So before you submit a new issue, see if someone has already requested
 that feature or reported that bug, and try to comment on their post instead. This keeps
 all similar requests together, so it's easy to tell what's popular.
 
-## :tada: Code contribution 
+## :tada: Code contribution
 
 Unsure where to start contributing? Well issues labeled [good-first-issue][good-first-issue]
 are a great place to start. These issues should have a well-defined
@@ -39,11 +39,21 @@ To submit your first code contribution follow the below steps.
 1. Claim an issue.
 1. Fork the repository.
 2. Create a branch following the branch guidelines.
-3. Fix the issue.
-4. Test your changes!
-5. Submit a pull request against develop.  
+3. (Optional) Install local pre-commit hooks so formatting and file hygiene checks run automatically on commit:
+   ```bash
+   pre-commit install
+   ```
+4. Fix the issue.
+5. Format and verify your changes locally using the same checks that CI runs:
+   ```bash
+   ./gradlew spotlessApply
+   ./gradlew spotlessCheck
+   ./gradlew lintDebug
+   ```
+6. Test your changes!
+7. Submit a pull request against develop.
    Be sure to follow the template!
-   
+
 After that a maintainer will assign the pull request to their self, and
 try to get back to you as soon as possible. Other people are free
 to review pull requests, but the maintainers (e.g. BeksOmega) get final
@@ -70,7 +80,7 @@ and has a solution that could work for you!
 
 ### :deciduous_tree: Branch guidelines
 
-All contributions should branch from `develop` and merge into `develop`. 
+All contributions should branch from `develop` and merge into `develop`.
 This makes it easier to create releases and push to Maven Central.
 
 There are no specific naming conventions for branches, and there are no

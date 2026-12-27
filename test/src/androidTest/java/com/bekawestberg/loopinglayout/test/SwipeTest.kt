@@ -14,21 +14,24 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.swipeDown
+import androidx.test.espresso.action.ViewActions.swipeLeft
+import androidx.test.espresso.action.ViewActions.swipeRight
+import androidx.test.espresso.action.ViewActions.swipeUp
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.rule.ActivityTestRule
-import com.bekawestberg.loopinglayout.test.androidTest.utils.*
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewMatcher.Companion.inRecycler
 import com.bekawestberg.loopinglayout.test.androidTest.utils.loopedDecrement
 import com.bekawestberg.loopinglayout.test.androidTest.utils.loopedIncrement
-import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
+import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
+import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
 import org.junit.Rule
 import org.junit.Test
 import java.lang.Thread.sleep
@@ -36,10 +39,9 @@ import java.lang.Thread.sleep
 class SwipeTest {
 
     val TAG = "SwipeTest"
-    
-    private val HORIZ = RecyclerView.HORIZONTAL;
-    private val VERT = RecyclerView.VERTICAL;
 
+    private val HORIZ = RecyclerView.HORIZONTAL
+    private val VERT = RecyclerView.VERTICAL
 
     @get:Rule
     var activityRule = ActivityTestRule(ActivityGeneric::class.java)
@@ -60,7 +62,7 @@ class SwipeTest {
     fun horiz_ltr_notRev_left() {
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -70,7 +72,7 @@ class SwipeTest {
     fun horiz_ltr_notRev_right() {
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -80,10 +82,10 @@ class SwipeTest {
     fun horiz_ltr_notRev_both() {
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -93,7 +95,7 @@ class SwipeTest {
     fun horiz_ltr_rev_left() {
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -103,7 +105,7 @@ class SwipeTest {
     fun horiz_ltr_rev_right() {
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -113,10 +115,10 @@ class SwipeTest {
     fun horiz_ltr_rev_both() {
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -127,7 +129,7 @@ class SwipeTest {
         setRtl()
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -138,7 +140,7 @@ class SwipeTest {
         setRtl()
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -149,10 +151,10 @@ class SwipeTest {
         setRtl()
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -163,7 +165,7 @@ class SwipeTest {
         setRtl()
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -174,7 +176,7 @@ class SwipeTest {
         setRtl()
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -185,10 +187,10 @@ class SwipeTest {
         setRtl()
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                .perform(swipeLeft())
+            .perform(swipeLeft())
         stopSwipe()
         onView(withId(R.id.recycler))
-                .perform(swipeRight())
+            .perform(swipeRight())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -198,7 +200,7 @@ class SwipeTest {
     fun VERT_notRev_up() {
         setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                .perform(swipeUp())
+            .perform(swipeUp())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -208,7 +210,7 @@ class SwipeTest {
     fun VERT_notRev_down() {
         setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                .perform(swipeDown())
+            .perform(swipeDown())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -218,10 +220,10 @@ class SwipeTest {
     fun VERT_notRev_both() {
         setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                .perform(swipeUp())
+            .perform(swipeUp())
         stopSwipe()
         onView(withId(R.id.recycler))
-                .perform(swipeDown())
+            .perform(swipeDown())
         stopSwipe()
 
         assertOrder(Int::loopedIncrement)
@@ -231,7 +233,7 @@ class SwipeTest {
     fun VERT_rev_up() {
         setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                .perform(swipeUp())
+            .perform(swipeUp())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -241,7 +243,7 @@ class SwipeTest {
     fun VERT_rev_down() {
         setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                .perform(swipeDown())
+            .perform(swipeDown())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -251,10 +253,10 @@ class SwipeTest {
     fun VERT_rev_both() {
         setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                .perform(swipeUp())
+            .perform(swipeUp())
         stopSwipe()
         onView(withId(R.id.recycler))
-                .perform(swipeDown())
+            .perform(swipeDown())
         stopSwipe()
 
         assertOrder(Int::loopedDecrement)
@@ -263,7 +265,7 @@ class SwipeTest {
     private fun stopSwipe(time: Long = 250) {
         sleep(time)
         onView(withId(R.id.recycler))
-                .perform(click())
+            .perform(click())
     }
 
     private fun assertOrder(change: Int.(Int) -> Int) {
@@ -276,7 +278,7 @@ class SwipeTest {
         for (i in 1 until recycler.childCount) {
             index = index.change(adapter.itemCount)
             onView(inRecycler(R.id.recycler).atChildPosition(i))
-                    .check(matches(withText(index.toString())))
+                .check(matches(withText(index.toString())))
         }
     }
 }

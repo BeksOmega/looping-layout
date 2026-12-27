@@ -5,7 +5,7 @@ buildscript {
 
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.4.2'
@@ -19,18 +19,29 @@ buildscript {
 
 plugins {
     id("io.github.gradle-nexus.publish-plugin") version "1.3.0"
+    id("com.diffplug.spotless") version "6.25.0"
 }
 
 apply from: "${rootDir}/scripts/publish-root.gradle"
 
+spotless {
+    kotlin {
+        target 'library/src/**/*.kt', 'test/src/**/*.kt'
+        ktlint('0.50.0').setEditorConfigPath("${rootDir}/.editorconfig")
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    format 'misc', {
+        target '*.gradle', '**/*.gradle', '*.yml', '*.yaml', '.github/**/*.yml', '.github/**/*.yaml', '*.md', '.github/**/*.md'
+        targetExclude '**/build/**', '.gradle/**'
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
-}
-
-task clean(type: Delete) {
-    delete rootProject.buildDir
 }
