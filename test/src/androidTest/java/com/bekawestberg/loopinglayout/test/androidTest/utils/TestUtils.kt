@@ -38,15 +38,15 @@ internal fun setAdapter(data: Array<String>, sizes: Array<Int>? = null): Adapter
     Espresso.onView(ViewMatchers.withId(R.id.recycler))
         .perform(
             RecyclerViewActions.setAdapter(
-                adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>,
-            ),
+                adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>
+            )
         )
     return adapter
 }
 
 internal fun setRtl() {
     Espresso.onView(ViewMatchers.withId(R.id.main_activity)).perform(
-        LayoutDirectionActions.setLayoutDirection(ViewCompat.LAYOUT_DIRECTION_RTL),
+        LayoutDirectionActions.setLayoutDirection(ViewCompat.LAYOUT_DIRECTION_RTL)
     )
 }
 

@@ -14,10 +14,10 @@ import androidx.test.espresso.core.internal.deps.guava.collect.Iterators
 import androidx.test.espresso.matcher.ViewMatchers.assertThat
 import androidx.test.espresso.util.HumanReadables
 import androidx.test.espresso.util.TreeIterables.breadthFirstViewTraversal
+import java.util.Locale
 import org.hamcrest.CoreMatchers.`is`
 import org.hamcrest.Matcher
 import org.hamcrest.StringDescription
-import java.util.Locale
 
 object ViewAssertions {
 
@@ -43,7 +43,7 @@ object ViewAssertions {
 
     internal fun relativePositionOf(
         viewMatcher: Matcher<View>,
-        position: Position,
+        position: Position
     ): ViewAssertion {
         checkNotNull(viewMatcher)
         return ViewAssertion { foundView, noViewException ->
@@ -53,8 +53,8 @@ object ViewAssertions {
                     String.format(
                         Locale.ROOT,
                         "' check could not be performed because view '%s' was not found.\n",
-                        noViewException.viewMatcherDescription,
-                    ),
+                        noViewException.viewMatcherDescription
+                    )
                 )
                 throw noViewException
             } else {
@@ -70,9 +70,9 @@ object ViewAssertions {
                     isRelativePosition(
                         foundView,
                         findView(viewMatcher, getTopViewGroup(foundView)),
-                        position,
+                        position
                     ),
-                    `is`<Boolean>(true),
+                    `is`<Boolean>(true)
                 )
             }
         }
@@ -129,14 +129,14 @@ object ViewAssertions {
             location1[0] + view1.paddingLeft,
             location1[1] + view1.paddingTop,
             location1[0] + view1.width - view1.paddingRight,
-            location1[1] + view1.height - view1.paddingBottom,
+            location1[1] + view1.height - view1.paddingBottom
         )
 
         val rect2 = Rect(
             location2[0] + view2.paddingLeft,
             location2[1] + view2.paddingTop,
             location2[0] + view2.width - view2.paddingRight,
-            location2[1] + view2.height - view2.paddingBottom,
+            location2[1] + view2.height - view2.paddingBottom
         )
 
         when (position) {

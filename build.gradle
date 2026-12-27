@@ -27,7 +27,12 @@ apply from: "${rootDir}/scripts/publish-root.gradle"
 spotless {
     kotlin {
         target 'library/src/**/*.kt', 'test/src/**/*.kt'
-        ktlint('0.50.0').setEditorConfigPath("${rootDir}/.editorconfig")
+        ktlint('0.50.0')
+            .setEditorConfigPath("${rootDir}/.editorconfig")
+            .editorConfigOverride([
+                'ktlint_code_style': 'android_studio',
+                'max_line_length': 'off',
+            ])
         trimTrailingWhitespace()
         endWithNewline()
     }

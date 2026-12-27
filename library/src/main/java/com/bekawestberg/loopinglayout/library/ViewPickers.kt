@@ -25,7 +25,7 @@ import kotlin.math.abs
  */
 public fun defaultPicker(
     targetAdapterIndex: Int,
-    layoutManager: LoopingLayoutManager,
+    layoutManager: LoopingLayoutManager
 ): View? {
     return childClosestToMiddle(targetAdapterIndex, layoutManager)
 }
@@ -39,10 +39,10 @@ public fun defaultPicker(
  */
 public fun childClosestToAnchorEdge(
     targetAdapterIndex: Int,
-    layoutManager: LoopingLayoutManager,
+    layoutManager: LoopingLayoutManager
 ): View? {
     val movementDir = layoutManager.convertAdapterDirToMovementDir(
-        LoopingLayoutManager.TOWARDS_HIGHER_INDICES,
+        LoopingLayoutManager.TOWARDS_HIGHER_INDICES
     )
     val range = if (movementDir == LoopingLayoutManager.TOWARDS_HIGHER_INDICES) {
         0 until layoutManager.childCount
@@ -65,7 +65,7 @@ public fun childClosestToAnchorEdge(
  */
 public fun childClosestToMiddle(
     targetAdapterIndex: Int,
-    layoutManager: LoopingLayoutManager,
+    layoutManager: LoopingLayoutManager
 ): View? {
     var minDistance = Int.MAX_VALUE
     var closestView: View? = null

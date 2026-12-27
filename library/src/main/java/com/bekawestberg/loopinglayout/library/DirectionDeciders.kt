@@ -11,7 +11,7 @@ import kotlin.math.min
 public fun defaultDecider(
     adapterIndex: Int,
     layoutManager: LoopingLayoutManager,
-    itemCount: Int,
+    itemCount: Int
 ): Int {
     return estimateShortestRoute(adapterIndex, layoutManager, itemCount)
 }
@@ -25,7 +25,7 @@ public fun defaultDecider(
 public fun addViewsAtAnchorEdge(
     adapterIndex: Int,
     layoutManager: LoopingLayoutManager,
-    itemCount: Int,
+    itemCount: Int
 ): Int {
     return layoutManager.convertAdapterDirToMovementDir(LoopingLayoutManager.TOWARDS_LOWER_INDICES)
 }
@@ -39,7 +39,7 @@ public fun addViewsAtAnchorEdge(
 public fun addViewsAtOptAnchorEdge(
     adapterIndex: Int,
     layoutManager: LoopingLayoutManager,
-    itemCount: Int,
+    itemCount: Int
 ): Int {
     return layoutManager.convertAdapterDirToMovementDir(LoopingLayoutManager.TOWARDS_HIGHER_INDICES)
 }
@@ -54,7 +54,7 @@ public fun addViewsAtOptAnchorEdge(
 public fun estimateShortestRoute(
     adapterIndex: Int,
     layoutManager: LoopingLayoutManager,
-    itemCount: Int,
+    itemCount: Int
 ): Int {
     // Special case the view being partially visible.
     if (layoutManager.topLeftIndex == adapterIndex) {
@@ -66,14 +66,14 @@ public fun estimateShortestRoute(
     val (topLeftInLoopDist, topLeftOverSeamDist) = calculateDistances(
         adapterIndex,
         layoutManager.topLeftIndex,
-        itemCount,
+        itemCount
     )
     val topLeftTargetSmaller = adapterIndex < layoutManager.topLeftIndex
 
     val (bottomRightInLoopDist, bottomRightOverSeamDist) = calculateDistances(
         adapterIndex,
         layoutManager.bottomRightIndex,
-        itemCount,
+        itemCount
     )
     val bottomRightTargetSmaller = adapterIndex < layoutManager.bottomRightIndex
 
@@ -81,7 +81,7 @@ public fun estimateShortestRoute(
         topLeftInLoopDist,
         topLeftOverSeamDist,
         bottomRightInLoopDist,
-        bottomRightOverSeamDist,
+        bottomRightOverSeamDist
     ).min()
     val minDistIsInLoop = when (minDist) {
         topLeftInLoopDist, bottomRightInLoopDist -> true

@@ -128,7 +128,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_notRev_notVis_anchor_inLoop() {
         setAdapter(
             arrayOf("T", "FB", "FS"),
-            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
         )
         // |- T ------ FB -|---- FS -
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -147,7 +147,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_notRev_notVis_anchor_overSeam() {
         setAdapter(
             arrayOf("FB", "FS", "T"),
-            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
         )
         // |------ FB ----|-- FS - T -
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -165,7 +165,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_notRev_notVis_optAnchor_inLoop() {
         setAdapter(
             arrayOf("FS", "FB", "T"),
-            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
         )
         // |- FS ------ FB -|------ T -
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -183,7 +183,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_notRev_notVis_optAnchor_overSeam() {
         setAdapter(
             arrayOf("T", "FS", "FB"),
-            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
         )
         // |- T - FS ----|- FB ------
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -237,7 +237,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_rev_notVis_anchor_inLoop() {
         setAdapter(
             arrayOf("T", "FB", "FS"),
-            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
         )
         // - FS ----|- FB ------ T -|
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -256,7 +256,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_rev_notVis_anchor_overSeam() {
         setAdapter(
             arrayOf("FB", "FS", "T"),
-            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
         )
         //  T - FS --|--- FB ------|
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -274,7 +274,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_rev_notVis_optAnchor_inLoop() {
         setAdapter(
             arrayOf("FS", "FB", "T"),
-            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE)
         )
         // T -----|- FB ------ FS - |
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -292,7 +292,7 @@ class ScrollToEstimatedShortestTest {
     fun horiz_ltr_rev_notVis_optAnchor_overSeam() {
         setAdapter(
             arrayOf("T", "FS", "FB"),
-            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
         )
         // ------ FB --|--- FS - T -|
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -349,7 +349,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("T", "FB", "FS"),
-            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
         )
         // - FS ----|- FB ------ T -|
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -369,7 +369,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("FB", "FS", "T"),
-            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
         )
         // - T - FS ---|--- FB ------|
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -388,7 +388,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("FS", "FB", "T"),
-            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE)
         )
         val layoutManager = setLayoutManager(HORIZ, false)
         // - T -----|- FB ------ Fs -|
@@ -407,7 +407,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("T", "FS", "FB"),
-            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
         )
         // ------ FB -|---- FS - T -|
         val layoutManager = setLayoutManager(HORIZ, false)
@@ -463,7 +463,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("T", "FB", "FS"),
-            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
         )
         // |- T ------ FB -|---- FS -
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -483,7 +483,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("FB", "FS", "T"),
-            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
         )
         val layoutManager = setLayoutManager(HORIZ, true)
         // |------ FB ---|-- FS - T -
@@ -502,7 +502,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("FS", "FB", "T"),
-            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE)
         )
         // |- FS ------ FB -|---- T -
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -522,7 +522,7 @@ class ScrollToEstimatedShortestTest {
         setRtl()
         setAdapter(
             arrayOf("T", "FS", "FB"),
-            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
         )
         // |- T - FS ---|-- FB ------
         val layoutManager = setLayoutManager(HORIZ, true)
@@ -576,7 +576,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_notRev_notVis_anchor_inLoop() {
         setAdapter(
             arrayOf("T", "FB", "FS"),
-            arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE)
         )
         // |- T ------ FB -|---- FS -
         val layoutManager = setLayoutManager(VERT, false)
@@ -595,7 +595,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_notRev_notVis_anchor_overSeam() {
         setAdapter(
             arrayOf("FB", "FS", "T"),
-            arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE),
+            arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE)
         )
         // |------ FB ----|-- FS - T -
         val layoutManager = setLayoutManager(VERT, false)
@@ -612,7 +612,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_notRev_notVis_optAnchor_inLoop() {
         setAdapter(
             arrayOf("FS", "FB", "T"),
-            arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE)
         )
         // | - FS ------ FB -|------ T -
         val layoutManager = setLayoutManager(VERT, false)
@@ -631,7 +631,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_notRev_notVis_optAnchor_overSeam() {
         setAdapter(
             arrayOf("T", "FS", "FB"),
-            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT)),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT))
         )
         // |- T - FS ----|- FB ------
         val layoutManager = setLayoutManager(VERT, false)
@@ -685,7 +685,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_rev_notVis_anchor_inLoop() {
         setAdapter(
             arrayOf("T", "FB", "FS"),
-            arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE)
         )
         // - FS ----|- FB ------ T -|
         val layoutManager = setLayoutManager(VERT, true)
@@ -704,7 +704,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_rev_notVis_anchor_overSeam() {
         setAdapter(
             arrayOf("FB", "FS", "T"),
-            arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE),
+            arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE)
         )
         //  T - FS --|--- FB ------|
         val layoutManager = setLayoutManager(VERT, true)
@@ -722,7 +722,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_rev_notVis_optAnchor_inLoop() {
         setAdapter(
             arrayOf("FS", "FB", "T"),
-            arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE)
         )
         // T -----|- FB ------ FS - |
         val layoutManager = setLayoutManager(VERT, true)
@@ -740,7 +740,7 @@ class ScrollToEstimatedShortestTest {
     fun vert_rev_notVis_optAnchor_overSeam() {
         setAdapter(
             arrayOf("T", "FS", "FB"),
-            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT)),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT))
         )
         // ------ FB --|--- FS - T -|
         val layoutManager = setLayoutManager(VERT, true)

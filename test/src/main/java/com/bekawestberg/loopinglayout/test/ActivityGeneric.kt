@@ -24,7 +24,7 @@ import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 class ActivityGeneric : AppCompatActivity() {
     private lateinit var mRecyclerView: RecyclerView
     private var mAdapter: AdapterGeneric = AdapterGeneric(
-        arrayOf("0", "1", "2", "3", "4", "5", "6"),
+        arrayOf("0", "1", "2", "3", "4", "5", "6")
     )
     private var mLayoutManager =
         LoopingLayoutManager(this, LoopingLayoutManager.HORIZONTAL, false)

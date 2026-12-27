@@ -32,9 +32,9 @@ import com.bekawestberg.loopinglayout.test.androidTest.utils.loopedDecrement
 import com.bekawestberg.loopinglayout.test.androidTest.utils.loopedIncrement
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
+import java.lang.Thread.sleep
 import org.junit.Rule
 import org.junit.Test
-import java.lang.Thread.sleep
 
 class SwipeTest {
 

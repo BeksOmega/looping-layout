@@ -116,7 +116,7 @@ class InitialLayoutTest {
     private fun setUpAdapter() {
         setAdapter(
             Array(16) { i -> i.toString() },
-            Array(16) { i -> 250 },
+            Array(16) { i -> 250 }
         )
     }
 
@@ -131,7 +131,7 @@ class InitialLayoutTest {
 
     private fun assertPlacedCorrectly(
         isAlignedCorrectly: (matcher: Matcher<View>) -> ViewAssertion,
-        isCorrectRelativeTo: (matcher: Matcher<View>) -> ViewAssertion,
+        isCorrectRelativeTo: (matcher: Matcher<View>) -> ViewAssertion
     ) {
         onView(withText("0"))
             .check(isAlignedCorrectly(withId(R.id.recycler)))

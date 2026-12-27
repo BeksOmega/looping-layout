@@ -63,7 +63,7 @@ object RecyclerViewActions {
     }
 
     class AdapterAction(
-        private var mAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder>,
+        private var mAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder>
     ) : ViewAction {
 
         override fun getConstraints(): Matcher<View> {
@@ -120,14 +120,14 @@ object RecyclerViewActions {
 
     fun scrollToPositionViaManager(
         position: Int,
-        strategy: (Int, LoopingLayoutManager, Int) -> Int = ::defaultDecider,
+        strategy: (Int, LoopingLayoutManager, Int) -> Int = ::defaultDecider
     ): ViewAction {
         return ScrollToPositionViaManagerAction(position, strategy)
     }
 
     class ScrollToPositionViaManagerAction(
         val position: Int,
-        val strategy: (Int, LoopingLayoutManager, Int) -> Int,
+        val strategy: (Int, LoopingLayoutManager, Int) -> Int
     ) : ViewAction {
 
         override fun getConstraints(): Matcher<View> {

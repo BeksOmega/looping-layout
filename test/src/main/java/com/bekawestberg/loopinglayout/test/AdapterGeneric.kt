@@ -25,20 +25,20 @@ import androidx.recyclerview.widget.RecyclerView
 
 class AdapterGeneric(
     private var mDataset: Array<String>,
-    private var mSizes: Array<Int>? = null,
+    private var mSizes: Array<Int>? = null
 ) : RecyclerView.Adapter<AdapterGeneric.MyViewHolder>() {
 
     // Provide a reference to the views for each data item
     // Complex data items may need more than one view per item, and
     // you provide access to all the views for a data item in a view holder
     class MyViewHolder( // each data item is just a string in this case
-        var textView: TextView,
+        var textView: TextView
     ) : RecyclerView.ViewHolder(textView)
 
     // Create new views (invoked by the layout manager)
     override fun onCreateViewHolder(
         parent: ViewGroup,
-        viewType: Int,
+        viewType: Int
     ): MyViewHolder {
         // create a new view
         val v = LayoutInflater.from(parent.context)
@@ -47,7 +47,7 @@ class AdapterGeneric(
         val color = Color.rgb(
             (Math.random() * 200).toInt() + 55,
             (Math.random() * 200).toInt() + 55,
-            (Math.random() * 200).toInt() + 55,
+            (Math.random() * 200).toInt() + 55
         )
         v.setBackgroundColor(color)
 

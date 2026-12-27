@@ -25,6 +25,7 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = true
+        disable 'GradleDependency', 'OldTargetApi'
         explainIssues = true
         baseline = file("lint-baseline.xml")
     }

@@ -66,7 +66,7 @@ class RecyclerViewMatcher(private val recyclerViewId: Int) {
 
     fun atAdapterPosViaManager(
         position: Int,
-        strategy: ((pos: Int, layoutManager: LoopingLayoutManager) -> View?)? = null,
+        strategy: ((pos: Int, layoutManager: LoopingLayoutManager) -> View?)? = null
     ): Matcher<View> {
         return object : TypeSafeMatcher<View>() {
             var correctView: View? = null
@@ -74,7 +74,7 @@ class RecyclerViewMatcher(private val recyclerViewId: Int) {
             override fun describeTo(description: Description) {
                 description.appendText(
                     "Trying to find child at position $position in adapter via" +
-                        "the layout manager.",
+                        "the layout manager."
                 )
             }
 
