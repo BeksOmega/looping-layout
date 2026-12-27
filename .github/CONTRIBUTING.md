@@ -49,7 +49,7 @@ To submit your first code contribution follow the below steps.
    ./gradlew spotlessApply
    ./gradlew spotlessCheck
    ./gradlew lintDebug
-   ./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:lint :library:apiCheck
+   ./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:apiCheck
    ```
 6. Test your changes!
 7. Submit a pull request against develop.

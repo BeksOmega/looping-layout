@@ -31,17 +31,14 @@ Before committing or pushing, run the same checks that `.github/workflows/pull_r
 # Auto-format Kotlin, Gradle, YAML, and Markdown files
 ./gradlew spotlessApply
 
-# Verify formatting (fails on style drift, trailing semicolons, unused or wildcard imports, trailing whitespace)
-./gradlew spotlessCheck
-
-# Run strict Android Lint across :library and :test (warnings are treated as errors)
-./gradlew lintDebug
-
-# Run the exact combined lint job from CI
-./gradlew spotlessCheck lintDebug --stacktrace
+# Verify formatting and run strict Android Lint (warnings are errors)
+./gradlew spotlessCheck lintDebug
 
 # Run JVM unit tests, API check, and build debug, release, and instrumentation test artifacts
-./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:lint :library:apiCheck
+./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:apiCheck
+
+# Run instrumentation tests (requires an emulator or device)
+./gradlew connectedAndroidTest
 ```
 
 ## Guardrails

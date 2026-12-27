@@ -36,8 +36,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run JVM unit tests, lint, API check, and assemble builds
-        run: ./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:lint :library:apiCheck
+      - name: Run JVM unit tests, API check, and assemble builds
+        run: ./gradlew test assembleDebug assembleAndroidTest :library:assembleRelease :library:apiCheck
 
   lint:
     name: Spotless & Android Lint
