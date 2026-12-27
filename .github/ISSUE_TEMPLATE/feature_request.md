@@ -10,7 +10,7 @@ assignees: ''
 
 <!-- A brief description of when you'd like to use this feature,
      or who you think it would be useful for. -->
-     
+
 ### :hammer: Proposal
 
 <!-- A description of how you think this problem should be fixed.
@@ -30,8 +30,8 @@ assignees: ''
 <!-- Some people want to implement features they request, and other
      people just want to report them.
      Both options are great! We just want to know which it is.
-     
+
      Please leave one option and delete the other. -->
 
-If possible, I would like to implement this.  
+If possible, I would like to implement this.
 I'm just requesting this feature. I don't want to implement it.

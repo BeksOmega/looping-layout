@@ -29,13 +29,13 @@ import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setAdapter
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 @LargeTest
@@ -122,7 +122,7 @@ class RelayoutPreserveScrollTest {
         val layoutManager = setLayoutManager(VERT, false)
 
         onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollBy(y = 250 * 8 + 75))
+            .perform(RecyclerViewActions.scrollBy(y = 250 * 8 + 75))
 
         val beforeShrink = captureAnchorSnapshot(layoutManager)
         assertEquals(8, beforeShrink.anchorIndex)
@@ -148,7 +148,7 @@ class RelayoutPreserveScrollTest {
         val layoutManager = setLayoutManager(VERT, false)
 
         onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollBy(y = 325))
+            .perform(RecyclerViewActions.scrollBy(y = 325))
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             adapter.updateData(emptyArray(), emptyArray())
@@ -191,10 +191,10 @@ class RelayoutPreserveScrollTest {
         val scrollDelta = forwardMovementDir * 325
         if (orientation == HORIZ) {
             onView(withId(R.id.recycler))
-                    .perform(RecyclerViewActions.scrollBy(x = scrollDelta))
+                .perform(RecyclerViewActions.scrollBy(x = scrollDelta))
         } else {
             onView(withId(R.id.recycler))
-                    .perform(RecyclerViewActions.scrollBy(y = scrollDelta))
+                .perform(RecyclerViewActions.scrollBy(y = scrollDelta))
         }
 
         val before = captureAnchorSnapshot(layoutManager)
@@ -320,7 +320,7 @@ class RelayoutPreserveScrollTest {
             layoutManager.childCount - 1 downTo 0
         }
         val visibleViews = range.mapNotNull { layoutManager.getChildAt(it) }
-                .filter { isViewVisible(layoutManager, it) }
+            .filter { isViewVisible(layoutManager, it) }
         assertTrue("Expected at least one visible child", visibleViews.isNotEmpty())
 
         val anchorView = visibleViews.first()
@@ -341,10 +341,10 @@ class RelayoutPreserveScrollTest {
     private fun isViewVisible(layoutManager: LoopingLayoutManager, view: View): Boolean {
         return if (layoutManager.orientation == HORIZ) {
             layoutManager.getDecoratedRight(view) > layoutManager.paddingLeft &&
-                    layoutManager.getDecoratedLeft(view) < layoutManager.width - layoutManager.paddingRight
+                layoutManager.getDecoratedLeft(view) < layoutManager.width - layoutManager.paddingRight
         } else {
             layoutManager.getDecoratedBottom(view) > layoutManager.paddingTop &&
-                    layoutManager.getDecoratedTop(view) < layoutManager.height - layoutManager.paddingBottom
+                layoutManager.getDecoratedTop(view) < layoutManager.height - layoutManager.paddingBottom
         }
     }
 
@@ -358,14 +358,14 @@ class RelayoutPreserveScrollTest {
                 (layoutManager.paddingLeft - layoutManager.getDecoratedLeft(view)).coerceAtLeast(0)
             } else {
                 (layoutManager.getDecoratedRight(view) - (layoutManager.width - layoutManager.paddingRight))
-                        .coerceAtLeast(0)
+                    .coerceAtLeast(0)
             }
         } else {
             if (edgeMovementDir == LoopingLayoutManager.TOWARDS_TOP_LEFT) {
                 (layoutManager.paddingTop - layoutManager.getDecoratedTop(view)).coerceAtLeast(0)
             } else {
                 (layoutManager.getDecoratedBottom(view) - (layoutManager.height - layoutManager.paddingBottom))
-                        .coerceAtLeast(0)
+                    .coerceAtLeast(0)
             }
         }
     }

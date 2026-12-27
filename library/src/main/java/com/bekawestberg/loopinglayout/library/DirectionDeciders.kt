@@ -1,6 +1,5 @@
 package com.bekawestberg.loopinglayout.library
 
-import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -10,9 +9,9 @@ import kotlin.math.min
  * @return A movement direction that should be used to "scroll" to the given adapter index.
  */
 public fun defaultDecider(
-        adapterIndex: Int,
-        layoutManager: LoopingLayoutManager,
-        itemCount: Int
+    adapterIndex: Int,
+    layoutManager: LoopingLayoutManager,
+    itemCount: Int
 ): Int {
     return estimateShortestRoute(adapterIndex, layoutManager, itemCount)
 }
@@ -24,9 +23,9 @@ public fun defaultDecider(
  * the recycler was initially laid out.
  */
 public fun addViewsAtAnchorEdge(
-        adapterIndex: Int,
-        layoutManager: LoopingLayoutManager,
-        itemCount: Int
+    adapterIndex: Int,
+    layoutManager: LoopingLayoutManager,
+    itemCount: Int
 ): Int {
     return layoutManager.convertAdapterDirToMovementDir(LoopingLayoutManager.TOWARDS_LOWER_INDICES)
 }
@@ -38,9 +37,9 @@ public fun addViewsAtAnchorEdge(
  * the recycler was initially laid out.
  */
 public fun addViewsAtOptAnchorEdge(
-        adapterIndex: Int,
-        layoutManager: LoopingLayoutManager,
-        itemCount: Int
+    adapterIndex: Int,
+    layoutManager: LoopingLayoutManager,
+    itemCount: Int
 ): Int {
     return layoutManager.convertAdapterDirToMovementDir(LoopingLayoutManager.TOWARDS_HIGHER_INDICES)
 }
@@ -53,9 +52,9 @@ public fun addViewsAtOptAnchorEdge(
  * direction.
  */
 public fun estimateShortestRoute(
-        adapterIndex: Int,
-        layoutManager: LoopingLayoutManager,
-        itemCount: Int
+    adapterIndex: Int,
+    layoutManager: LoopingLayoutManager,
+    itemCount: Int
 ): Int {
     // Special case the view being partially visible.
     if (layoutManager.topLeftIndex == adapterIndex) {
@@ -65,25 +64,35 @@ public fun estimateShortestRoute(
     }
 
     val (topLeftInLoopDist, topLeftOverSeamDist) = calculateDistances(
-            adapterIndex, layoutManager.topLeftIndex, itemCount)
+        adapterIndex,
+        layoutManager.topLeftIndex,
+        itemCount
+    )
     val topLeftTargetSmaller = adapterIndex < layoutManager.topLeftIndex
 
     val (bottomRightInLoopDist, bottomRightOverSeamDist) = calculateDistances(
-            adapterIndex, layoutManager.bottomRightIndex, itemCount)
+        adapterIndex,
+        layoutManager.bottomRightIndex,
+        itemCount
+    )
     val bottomRightTargetSmaller = adapterIndex < layoutManager.bottomRightIndex
 
-    val minDist = arrayOf(topLeftInLoopDist, topLeftOverSeamDist,
-            bottomRightInLoopDist, bottomRightOverSeamDist).min()
-    val minDistIsInLoop = when(minDist) {
+    val minDist = arrayOf(
+        topLeftInLoopDist,
+        topLeftOverSeamDist,
+        bottomRightInLoopDist,
+        bottomRightOverSeamDist
+    ).min()
+    val minDistIsInLoop = when (minDist) {
         topLeftInLoopDist, bottomRightInLoopDist -> true
         topLeftOverSeamDist, bottomRightOverSeamDist -> false
-        else -> throw IllegalStateException()  // Should never happen.
+        else -> throw IllegalStateException() // Should never happen.
     }
     val minDistIsOverSeam = !minDistIsInLoop
-    val targetIsSmaller = when(minDist) {
+    val targetIsSmaller = when (minDist) {
         topLeftInLoopDist, topLeftOverSeamDist -> topLeftTargetSmaller
         bottomRightInLoopDist, bottomRightOverSeamDist -> bottomRightTargetSmaller
-        else -> throw IllegalStateException()  // Should never happen.
+        else -> throw IllegalStateException() // Should never happen.
     }
     val targetIsLarger = !targetIsSmaller
 
@@ -92,7 +101,7 @@ public fun estimateShortestRoute(
         targetIsSmaller && minDistIsOverSeam -> LoopingLayoutManager.TOWARDS_HIGHER_INDICES
         targetIsLarger && minDistIsInLoop -> LoopingLayoutManager.TOWARDS_HIGHER_INDICES
         targetIsLarger && minDistIsOverSeam -> LoopingLayoutManager.TOWARDS_LOWER_INDICES
-        else -> throw IllegalStateException()  // Should never happen.
+        else -> throw IllegalStateException() // Should never happen.
     }
     return layoutManager.convertAdapterDirToMovementDir(adapterDir)
 }
