@@ -190,6 +190,13 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
     }
 
     public override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
+        if (state.itemCount == 0) {
+            removeAndRecycleAllViews(recycler)
+            topLeftIndex = 0
+            bottomRightIndex = 0
+            return
+        }
+
         layoutRequest.initialize(this, state)
 
         detachAndScrapAttachedViews(recycler)

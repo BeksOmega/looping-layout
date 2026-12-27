@@ -24,6 +24,7 @@ plugins {
 
 apiValidation {
     ignoredProjects.add("test")
+    ignoredClasses.add("com.bekawestberg.loopinglayout.library.BuildConfig")
 }
 
 apply from: "${rootDir}/scripts/publish-root.gradle"
