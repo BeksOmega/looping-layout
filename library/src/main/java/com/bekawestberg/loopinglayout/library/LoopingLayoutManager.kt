@@ -52,7 +52,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
      */
     private var extraLayoutSpace = 0
 
-    /** Helps with some layout calculations. Mainly getting the non-scrolling edges of each view. */
+    /** Helps with orientation-dependent layout calculations, including margins. */
     private lateinit var orientationHelper: OrientationHelper
 
     /**
@@ -209,7 +209,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
             var layoutRect = getNonScrollingEdges(view)
             layoutRect = prevItem?.getPositionOfItemFollowingSelf(item, layoutRect) ?:
                     item.getPositionOfSelfAsFirst(layoutRect, layoutRequest.scrollOffset)
-            layoutDecorated(view, layoutRect.left, layoutRect.top,
+            layoutDecoratedWithMargins(view, layoutRect.left, layoutRect.top,
                     layoutRect.right, layoutRect.bottom)
 
             index = stepIndex(index, movementDir, state, false)
@@ -290,7 +290,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
                 val newItem = getItemForView(movementDir, newView)
                 var layoutRect = getNonScrollingEdges(newView)
                 layoutRect = selectedItem.getPositionOfItemFollowingSelf(newItem, layoutRect)
-                layoutDecorated(newView, layoutRect.left, layoutRect.top,
+                layoutDecoratedWithMargins(newView, layoutRect.left, layoutRect.top,
                         layoutRect.right, layoutRect.bottom)
                 selectedItem = newItem
             }
@@ -305,7 +305,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
             val newItem = getItemForView(movementDir, newView)
             var layoutRect = getNonScrollingEdges(newView)
             layoutRect = selectedItem.getPositionOfItemFollowingSelf(newItem, layoutRect)
-            layoutDecorated(newView, layoutRect.left, layoutRect.top,
+            layoutDecoratedWithMargins(newView, layoutRect.left, layoutRect.top,
                     layoutRect.right, layoutRect.bottom)
             selectedItem = newItem
             viewSpace += selectedItem.size
@@ -553,11 +553,8 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         // Note for future: Making these checks or= breaks extraLayoutSpacing because (I think) if
         // the hidden view's edge is aligned with the recycler edge, it isn't scrapped when it
         // should be.
-        return if (orientation == HORIZONTAL) {
-            getDecoratedRight(view) > paddingLeft && getDecoratedLeft(view) < width - paddingRight
-        } else {
-            getDecoratedBottom(view) > paddingTop && getDecoratedTop(view) < height - paddingBottom
-        }
+        return orientationHelper.getDecoratedEnd(view) > orientationHelper.startAfterPadding &&
+                orientationHelper.getDecoratedStart(view) < orientationHelper.endAfterPadding
     }
 
     /**
@@ -566,11 +563,17 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
      * vertically in vertical mode. False otherwise.
      */
     private fun viewIsFullyVisible(view: View): Boolean {
-        return if (orientation == HORIZONTAL) {
-            getDecoratedLeft(view) >= paddingLeft && getDecoratedRight(view) <= width - paddingRight
-        } else {
-            getDecoratedTop(view) >= paddingTop && getDecoratedBottom(view) <= height - paddingBottom
-        }
+        return orientationHelper.getDecoratedStart(view) >= orientationHelper.startAfterPadding &&
+                orientationHelper.getDecoratedEnd(view) <= orientationHelper.endAfterPadding
+    }
+
+    /**
+     * Returns the center coordinate of [view] along the scrolling axis, including decorations and
+     * margins, matching [androidx.recyclerview.widget.LinearSnapHelper].
+     */
+    internal fun getChildMiddle(view: View): Int {
+        return orientationHelper.getDecoratedStart(view) +
+                (orientationHelper.getDecoratedMeasurement(view) / 2)
     }
 
     /**
@@ -978,16 +981,17 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     ) : ListItem(view) {
 
         public override val hiddenSize: Int
-            get() = (getDecoratedRight(view) - (width - paddingRight)).coerceAtLeast(0)
+            get() = (orientationHelper.getDecoratedEnd(view) -
+                    orientationHelper.endAfterPadding).coerceAtLeast(0)
 
         public override val leadingEdge: Int
-            get() = getDecoratedLeft(view)
+            get() = orientationHelper.getDecoratedStart(view)
 
         public override val followingEdge: Int
-            get() = getDecoratedRight(view)
+            get() = orientationHelper.getDecoratedEnd(view)
 
         public override val size: Int
-            get() = getDecoratedMeasuredWidth(view)
+            get() = orientationHelper.getDecoratedMeasurement(view)
 
         public override fun getPositionOfItemFollowingSelf(item: ListItem, rect: Rect): Rect {
             rect.left = followingEdge
@@ -996,7 +1000,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
 
         public override fun getPositionOfSelfAsFirst(rect: Rect, hiddenAmount: Int): Rect {
-            rect.left = paddingLeft - hiddenAmount
+            rect.left = orientationHelper.startAfterPadding - hiddenAmount
             rect.right = rect.left + size
             return rect
         }
@@ -1007,16 +1011,17 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     ) : ListItem(view) {
 
         public override val hiddenSize: Int
-            get() = (getDecoratedBottom(view) - (height - paddingBottom)).coerceAtLeast(0)
+            get() = (orientationHelper.getDecoratedEnd(view) -
+                    orientationHelper.endAfterPadding).coerceAtLeast(0)
 
         public override val leadingEdge: Int
-            get() = getDecoratedTop(view)
+            get() = orientationHelper.getDecoratedStart(view)
 
         public override val followingEdge: Int
-            get() = getDecoratedBottom(view)
+            get() = orientationHelper.getDecoratedEnd(view)
 
         public override val size: Int
-            get() = getDecoratedMeasuredHeight(view)
+            get() = orientationHelper.getDecoratedMeasurement(view)
 
 
         public override fun getPositionOfItemFollowingSelf(item: ListItem, rect: Rect): Rect {
@@ -1026,7 +1031,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
 
         public override fun getPositionOfSelfAsFirst(rect: Rect, hiddenAmount: Int): Rect {
-            rect.top = paddingTop - hiddenAmount
+            rect.top = orientationHelper.startAfterPadding - hiddenAmount
             rect.bottom = rect.top + size
             return rect
         }
@@ -1035,16 +1040,17 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     private inner class LeadingRightListItem(view: View) : ListItem(view) {
 
         public override val hiddenSize: Int
-            get() = (paddingLeft - getDecoratedLeft(view)).coerceAtLeast(0)
+            get() = (orientationHelper.startAfterPadding -
+                    orientationHelper.getDecoratedStart(view)).coerceAtLeast(0)
 
         public override val leadingEdge: Int
-            get() = getDecoratedRight(view)
+            get() = orientationHelper.getDecoratedEnd(view)
 
         public override val followingEdge: Int
-            get() = getDecoratedLeft(view)
+            get() = orientationHelper.getDecoratedStart(view)
 
         public override val size: Int
-            get() = getDecoratedMeasuredWidth(view)
+            get() = orientationHelper.getDecoratedMeasurement(view)
 
         public override fun getPositionOfItemFollowingSelf(item: ListItem, rect: Rect): Rect {
             rect.right = followingEdge
@@ -1053,7 +1059,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
 
         public override fun getPositionOfSelfAsFirst(rect: Rect, hiddenAmount: Int): Rect {
-            rect.right = (width - paddingRight) + hiddenAmount
+            rect.right = orientationHelper.endAfterPadding + hiddenAmount
             rect.left = rect.right - size
             return rect
         }
@@ -1062,16 +1068,17 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     private inner class LeadingBottomListItem(view: View) : ListItem(view) {
 
         public override val hiddenSize: Int
-            get() = (paddingTop - getDecoratedTop(view)).coerceAtLeast(0)
+            get() = (orientationHelper.startAfterPadding -
+                    orientationHelper.getDecoratedStart(view)).coerceAtLeast(0)
 
         public override val leadingEdge: Int
-            get() = getDecoratedBottom(view)
+            get() = orientationHelper.getDecoratedEnd(view)
 
         public override val followingEdge: Int
-            get() = getDecoratedTop(view)
+            get() = orientationHelper.getDecoratedStart(view)
 
         public override val size: Int
-            get() = getDecoratedMeasuredHeight(view)
+            get() = orientationHelper.getDecoratedMeasurement(view)
 
         public override fun getPositionOfItemFollowingSelf(item: ListItem, rect: Rect): Rect {
             rect.bottom = followingEdge
@@ -1080,7 +1087,7 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
 
         public override fun getPositionOfSelfAsFirst(rect: Rect, hiddenAmount: Int): Rect {
-            rect.bottom = (height - paddingBottom) + hiddenAmount
+            rect.bottom = orientationHelper.endAfterPadding + hiddenAmount
             rect.top = rect.bottom - size
             return rect
         }

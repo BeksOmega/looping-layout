@@ -17,6 +17,7 @@
 
 package com.bekawestberg.loopinglayout.test.androidTest.utils
 
+import android.graphics.Rect
 import android.util.Log
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -35,8 +36,12 @@ internal fun setLayoutManager(direction: Int, reverseLayout: Boolean): LoopingLa
     return layoutManager
 }
 
-internal fun setAdapter(data: Array<String>, sizes: Array<Int>? = null): AdapterGeneric {
-    val adapter = AdapterGeneric(data, sizes)
+internal fun setAdapter(
+        data: Array<String>,
+        sizes: Array<Int>? = null,
+        margins: Array<Rect>? = null
+): AdapterGeneric {
+    val adapter = AdapterGeneric(data, sizes, margins)
     Espresso.onView(ViewMatchers.withId(R.id.recycler))
             .perform(RecyclerViewActions.setAdapter(
                      adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>))
