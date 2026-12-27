@@ -16,5 +16,5 @@ jobs:
       - name: Build with Gradle
         uses: vgaidarji/android-github-actions-build@v1.0.1
         with:
-          args: "sdkmanager 'platforms;android-29' 'build-tools;29.0.2' && ./gradlew assembleDebug"
+          args: "sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' && ./gradlew assembleDebug"
 

@@ -39,9 +39,6 @@ class ActivityHorizontal : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         mRecyclerView = findViewById(R.id.recycler)
 
-        // use this setting to improve performance if you know that changes
-        // in content do not change the layout size of the RecyclerView
-        mRecyclerView.setHasFixedSize(true)
         mRecyclerView.layoutManager = mLayoutManager
         mRecyclerView.adapter = mAdapter
         /*mLayoutManager.smoothScrollDirectionDecider = ::addViewsAtOptAnchorEdge*/
