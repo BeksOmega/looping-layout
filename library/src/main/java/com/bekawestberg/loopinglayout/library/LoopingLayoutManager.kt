@@ -201,27 +201,43 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         val movementDir = getMovementDirectionFromAdapterDirection(-layoutRequest.adapterDirection)
         var prevItem: ListItem? = null
         val size = if (orientation == HORIZONTAL) layoutWidth else layoutHeight
-        var sizeFilled = 0
+        val scrollOffset = layoutRequest.scrollOffset.coerceAtLeast(0)
+        var sizeFilled = if (size > 0) -scrollOffset else 0
         var index = min(layoutRequest.anchorIndex, state.itemCount - 1)
+        var firstVisibleIndex = index
+        var foundVisibleView = false
+        val leadingOffScreenViews = mutableListOf<View>()
         while (sizeFilled < size) {
             val view = createViewForIndex(index, movementDir, recycler)
             val item = getItemForView(movementDir, view)
             var layoutRect = getNonScrollingEdges(view)
             layoutRect = prevItem?.getPositionOfItemFollowingSelf(item, layoutRect) ?:
-                    item.getPositionOfSelfAsFirst(layoutRect, layoutRequest.scrollOffset)
+                    item.getPositionOfSelfAsFirst(layoutRect, scrollOffset)
             layoutDecorated(view, layoutRect.left, layoutRect.top,
                     layoutRect.right, layoutRect.bottom)
 
-            index = stepIndex(index, movementDir, state, false)
             sizeFilled += item.size
+            if (!foundVisibleView) {
+                if (viewIsVisible(view)) {
+                    firstVisibleIndex = index
+                    foundVisibleView = true
+                } else {
+                    leadingOffScreenViews.add(view)
+                }
+            }
+            index = stepIndex(index, movementDir, state, false)
             prevItem = item
         }
 
+        for (view in leadingOffScreenViews) {
+            removeAndRecycleView(view, recycler)
+        }
+
         if (movementDir == TOWARDS_TOP_LEFT) {
-            bottomRightIndex = layoutRequest.anchorIndex
+            bottomRightIndex = firstVisibleIndex
             topLeftIndex = stepIndex(index, -movementDir, state, false)
         } else {
-            topLeftIndex = layoutRequest.anchorIndex
+            topLeftIndex = firstVisibleIndex
             bottomRightIndex = stepIndex(index, -movementDir, state, false)
         }
     }
