@@ -62,7 +62,7 @@ afterEvaluate {
                     scm {
                         connection = 'scm:git:github.com/BeksOmega/looping-layout.git'
                         developerConnection = 'scm:git:ssh://github.com/BeksOmega/looping-layout.git'
-                        url = 'https://github.com/getstream/stream-chat-android/tree/master'
+                        url = 'https://github.com/BeksOmega/looping-layout/tree/master'
                     }
                 }
             }
