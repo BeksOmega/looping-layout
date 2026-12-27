@@ -16,6 +16,7 @@
 
 package com.bekawestberg.loopinglayout.library
 
+import android.content.Context
 import android.graphics.PointF
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
@@ -155,7 +156,7 @@ class LoopingLayoutManagerTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun constructor_invalidOrientation_throwsIllegalArgumentException() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context = ApplicationProvider.getApplicationContext<Context>()
         LoopingLayoutManager(context, orientation = 99)
     }
 
@@ -489,6 +490,33 @@ class LoopingLayoutManagerTest {
         // Scrolling when childCount == 0 should safely be a no-op.
         harness.scrollBy(100)
         assertEquals(0, lm.childCount)
+    }
+
+    @Test
+    fun populatedToEmptyAdapter_recyclesAllViewsAndResetsIndices() {
+        val harness = createHarness(
+            itemCount = 10,
+            orientation = LoopingLayoutManager.VERTICAL,
+            viewportWidth = 400,
+            viewportHeight = 400,
+            itemSize = 100
+        )
+        val lm = harness.layoutManager
+
+        // Scroll so both topLeftIndex and bottomRightIndex are non-zero.
+        harness.scrollBy(200)
+        assertEquals(4, lm.childCount)
+        assertEquals(2, lm.topLeftIndex)
+        assertEquals(5, lm.bottomRightIndex)
+
+        // Empty the adapter and re-layout.
+        harness.adapter.count = 0
+        harness.adapter.notifyDataSetChanged()
+        harness.layout()
+
+        assertEquals(0, lm.childCount)
+        assertEquals(0, lm.topLeftIndex)
+        assertEquals(0, lm.bottomRightIndex)
     }
 
     @Test

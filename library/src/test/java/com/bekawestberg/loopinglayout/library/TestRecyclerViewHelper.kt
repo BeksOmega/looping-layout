@@ -16,6 +16,7 @@
 
 package com.bekawestberg.loopinglayout.library
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.view.View
 import android.view.View.MeasureSpec
@@ -25,7 +26,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 
 internal class FixedSizeAdapter(
-    private val count: Int,
+    var count: Int,
     private val itemSize: Int,
     private val orientation: Int
 ) : RecyclerView.Adapter<FixedSizeAdapter.SimpleViewHolder>() {
@@ -73,16 +74,6 @@ internal class LayoutHarness(
     }
 
     /**
-     * Returns adapter positions of all attached child views in child-index order (0 until childCount).
-     */
-    fun childAdapterPositions(): List<Int> {
-        return (0 until layoutManager.childCount).map { i ->
-            val child = layoutManager.getChildAt(i)!!
-            layoutManager.getPosition(child)
-        }
-    }
-
-    /**
      * Returns adapter positions of all attached child views sorted visually from
      * left-to-right (horizontal) or top-to-bottom (vertical).
      */
@@ -111,7 +102,7 @@ internal fun createHarness(
     paddingBottom: Int = 0,
     performInitialLayout: Boolean = true
 ): LayoutHarness {
-    val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+    val context = ApplicationProvider.getApplicationContext<Context>()
     context.applicationInfo.flags = context.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
     val recyclerView = RecyclerView(context)
     recyclerView.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom)

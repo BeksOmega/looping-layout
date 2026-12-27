@@ -20,7 +20,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Pure JVM unit tests for [LoopableIntExtensions].
+ * Pure JVM unit tests for the functions in `LoopableIntExtensions.kt`.
  */
 class LoopableIntExtensionsTest {
 

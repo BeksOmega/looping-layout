@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [DirectionDeciders].
+ * Unit tests for the functions in `DirectionDeciders.kt`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])

@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Unit tests for [ViewPickers] and [LoopingLayoutManager.findViewByPosition].
+ * Unit tests for the functions in `ViewPickers.kt` and [LoopingLayoutManager.findViewByPosition].
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
