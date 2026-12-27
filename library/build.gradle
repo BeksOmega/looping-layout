@@ -20,12 +20,18 @@ android {
     }
     namespace 'com.bekawestberg.loopinglayout.library'
 
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        disable 'GradleDependency', 'OldTargetApi'
+        explainIssues = true
+    }
+
     testOptions {
         unitTests {
             includeAndroidResources = true
         }
     }
-
 }
 
 // kotlin.explicitApi() isn't applied to Android compile tasks on Kotlin 1.8.0, so pass the flag directly.

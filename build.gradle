@@ -19,6 +19,7 @@ buildscript {
 
 plugins {
     id("io.github.gradle-nexus.publish-plugin") version "1.3.0"
+    id("com.diffplug.spotless") version "6.25.0"
     id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.14.0"
 }
 
@@ -29,14 +30,29 @@ apiValidation {
 
 apply from: "${rootDir}/scripts/publish-root.gradle"
 
+spotless {
+    kotlin {
+        target 'library/src/**/*.kt', 'test/src/**/*.kt'
+        ktlint('0.50.0')
+            .setEditorConfigPath("${rootDir}/.editorconfig")
+            .editorConfigOverride([
+                'ktlint_code_style': 'android_studio',
+                'max_line_length': 'off',
+            ])
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    format 'misc', {
+        target '*.gradle', '**/*.gradle', '*.yml', '*.yaml', '.github/**/*.yml', '.github/**/*.yaml', '*.md', '.github/**/*.md'
+        targetExclude '**/build/**', '.gradle/**'
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 
 allprojects {
     repositories {
         google()
         mavenCentral()
     }
-}
-
-task clean(type: Delete) {
-    delete rootProject.buildDir
 }

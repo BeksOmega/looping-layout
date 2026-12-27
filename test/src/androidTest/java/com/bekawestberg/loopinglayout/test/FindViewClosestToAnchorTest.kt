@@ -14,19 +14,20 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.PositionAssertions.*
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyAbove
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyBelow
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyLeftOf
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyRightOf
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
-import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 import com.bekawestberg.loopinglayout.library.childClosestToAnchorEdge
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions.scrollBy
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewMatcher
@@ -47,12 +48,12 @@ import org.junit.runner.RunWith
 class FindViewClosestToAnchorTest {
 
     internal var TAG = "FindViewClosestToAnchorTest"
+
     // The width of the item associated with adapter index 0.
-    private val TARGET_SIZE = 100;
+    private val TARGET_SIZE = 100
 
-    private val HORIZ = RecyclerView.HORIZONTAL;
-    private val VERT = RecyclerView.VERTICAL;
-
+    private val HORIZ = RecyclerView.HORIZONTAL
+    private val VERT = RecyclerView.VERTICAL
 
     @get:Rule
     var activityRule = ActivityTestRule(ActivityGeneric::class.java)
@@ -87,7 +88,7 @@ class FindViewClosestToAnchorTest {
         setLayoutManager(HORIZ, false)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -96,12 +97,12 @@ class FindViewClosestToAnchorTest {
         // |- T -- F -- T|-
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the left.
-                // -|T -- F -- T -|
-                .perform(scrollBy(x = TARGET_SIZE / 2))
+            // Make T only partially visible on the left.
+            // -|T -- F -- T -|
+            .perform(scrollBy(x = TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -111,7 +112,7 @@ class FindViewClosestToAnchorTest {
         setLayoutManager(HORIZ, true)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -120,12 +121,12 @@ class FindViewClosestToAnchorTest {
         // -|T -- F -- T -|
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the right.
-                // |- T -- F -- T|-
-                .perform(scrollBy(x = -TARGET_SIZE / 2))
+            // Make T only partially visible on the right.
+            // |- T -- F -- T|-
+            .perform(scrollBy(x = -TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -136,7 +137,7 @@ class FindViewClosestToAnchorTest {
         setLayoutManager(HORIZ, false)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -146,12 +147,12 @@ class FindViewClosestToAnchorTest {
         // -|T -- F -- T -|
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the right.
-                // |- T -- F -- T|-
-                .perform(scrollBy(x = -TARGET_SIZE / 2))
+            // Make T only partially visible on the right.
+            // |- T -- F -- T|-
+            .perform(scrollBy(x = -TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -162,7 +163,7 @@ class FindViewClosestToAnchorTest {
         setLayoutManager(HORIZ, true)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -172,12 +173,12 @@ class FindViewClosestToAnchorTest {
         // |- T -- F -- T|-
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the left.
-                // -|T -- F -- T -|
-                .perform(scrollBy(x = TARGET_SIZE / 2))
+            // Make T only partially visible on the left.
+            // -|T -- F -- T -|
+            .perform(scrollBy(x = TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -187,7 +188,7 @@ class FindViewClosestToAnchorTest {
         setLayoutManager(VERT, false)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyAbove(withText("F")))
+            .check(isCompletelyAbove(withText("F")))
     }
 
     @Test
@@ -196,12 +197,12 @@ class FindViewClosestToAnchorTest {
         // |- T -- F -- - T|-
         setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the left.
-                // -|T -- F -- T -|
-                .perform(scrollBy(y = TARGET_SIZE / 2))
+            // Make T only partially visible on the left.
+            // -|T -- F -- T -|
+            .perform(scrollBy(y = TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyAbove(withText("F")))
+            .check(isCompletelyAbove(withText("F")))
     }
 
     @Test
@@ -211,7 +212,7 @@ class FindViewClosestToAnchorTest {
         setLayoutManager(VERT, true)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyBelow(withText("F")))
+            .check(isCompletelyBelow(withText("F")))
     }
 
     @Test
@@ -220,12 +221,12 @@ class FindViewClosestToAnchorTest {
         // -|T -- F -- T -|
         setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the right.
-                // |- T -- F -- T|-
-                .perform(scrollBy(y = -TARGET_SIZE / 2))
+            // Make T only partially visible on the right.
+            // |- T -- F -- T|-
+            .perform(scrollBy(y = -TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0, ::childClosestToAnchorEdge))
-                .check(isCompletelyBelow(withText("F")))
+            .check(isCompletelyBelow(withText("F")))
     }
 
     private fun setUpAdapter(orientation: Int) {

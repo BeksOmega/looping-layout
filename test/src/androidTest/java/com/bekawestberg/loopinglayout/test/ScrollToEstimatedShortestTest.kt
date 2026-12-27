@@ -3,13 +3,11 @@ package com.bekawestberg.loopinglayout.test
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.PositionAssertions.*
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
-import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions
 import com.bekawestberg.loopinglayout.test.androidTest.utils.ViewAssertions.isBottomAlignedWithPadding
 import com.bekawestberg.loopinglayout.test.androidTest.utils.ViewAssertions.isLeftAlignedWithPadding
@@ -32,17 +30,19 @@ import org.junit.runner.RunWith
 class ScrollToEstimatedShortestTest {
 
     internal var TAG = "EstimateShortestTest"
+
     // The width of the item associated with adapter index 0.
     private val TARGET_SIZE = 100
+
     // A constant size to use for views that are not the filler view, and are not the target view.
     private val OTHER_SIZE = 100
+
     // Makes the view that fills the screen a little bit wider than the recycler so that
     // the target is totally hidden.
     private val EXTRA_FILLER_SIZE = 100
 
-    private val HORIZ = RecyclerView.HORIZONTAL;
-    private val VERT = RecyclerView.VERTICAL;
-
+    private val HORIZ = RecyclerView.HORIZONTAL
+    private val VERT = RecyclerView.VERTICAL
 
     @get:Rule
     var activityRule = ActivityTestRule(ActivityGeneric::class.java)
@@ -96,14 +96,14 @@ class ScrollToEstimatedShortestTest {
         // |- T ------ F -|----
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T partially visible on the left.
-                // -|T ------ F --|---
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
-                // |- T ------ F -|----
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible on the left.
+            // -|T ------ F --|---
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
+            // |- T ------ F -|----
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -113,81 +113,89 @@ class ScrollToEstimatedShortestTest {
         // |- T ------ F -|----
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T partially visible on the right.
-                // ---|-- F ------ T|-
-                .perform(RecyclerViewActions.scrollBy(x = (TARGET_SIZE + TARGET_SIZE / 2)))
-                // ----|- F ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible on the right.
+            // ---|-- F ------ T|-
+            .perform(RecyclerViewActions.scrollBy(x = (TARGET_SIZE + TARGET_SIZE / 2)))
+            // ----|- F ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun horiz_ltr_notRev_notVis_anchor_inLoop() {
-        setAdapter(arrayOf("T", "FB", "FS"),
-                arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE))
+        setAdapter(
+            arrayOf("T", "FB", "FS"),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
+        )
         // |- T ------ FB -|---- FS -
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // - T |------ FB -----| FS -
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
-                // |- T ------ FB -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T |------ FB -----| FS -
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
+            // |- T ------ FB -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun horiz_ltr_notRev_notVis_anchor_overSeam() {
-        setAdapter(arrayOf("FB", "FS", "T"),
-                arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE))
+        setAdapter(
+            arrayOf("FB", "FS", "T"),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
+        )
         // |------ FB ----|-- FS - T -
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Should move items right, crossing over the seam between FB (0) and T (2)
-                // |- T ------ FB -|---- FS
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items right, crossing over the seam between FB (0) and T (2)
+            // |- T ------ FB -|---- FS
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun horiz_ltr_notRev_notVis_optAnchor_inLoop() {
-        setAdapter(arrayOf("FS", "FB", "T"),
-                arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE))
+        setAdapter(
+            arrayOf("FS", "FB", "T"),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
+        )
         // |- FS ------ FB -|------ T -
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Should move items left, even though this is technically further.
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items left, even though this is technically further.
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 2)
     }
 
     @Test
     fun horiz_ltr_notRev_notVis_optAnchor_overSeam() {
-        setAdapter(arrayOf("T", "FS", "FB"),
-                arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)))
+        setAdapter(
+            arrayOf("T", "FS", "FB"),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
+        )
         // |- T - FS ----|- FB ------
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // - T - FS | ----- FB ------|
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE + OTHER_SIZE))
-                // Should move items left, crossing over the seam between FB (2) and T (0)
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T - FS | ----- FB ------|
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE + OTHER_SIZE))
+            // Should move items left, crossing over the seam between FB (2) and T (0)
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -197,14 +205,14 @@ class ScrollToEstimatedShortestTest {
         // ----|- F ------ T -|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Make T only partially visible on the right.
-                // --|--- F ------ T|-
-                .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
-                // ----|- F ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T only partially visible on the right.
+            // --|--- F ------ T|-
+            .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
+            // ----|- F ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -214,81 +222,89 @@ class ScrollToEstimatedShortestTest {
         val layoutManager = setLayoutManager(HORIZ, true)
         // ----|- F ------ T -|
         onView(withId(R.id.recycler))
-                // Make T partially visible on the left.
-                // -|T ------ F ---|--
-                .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + TARGET_SIZE / 2)))
-                // |- T ------ F -|----
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible on the left.
+            // -|T ------ F ---|--
+            .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + TARGET_SIZE / 2)))
+            // |- T ------ F -|----
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun horiz_ltr_rev_notVis_anchor_inLoop() {
-        setAdapter(arrayOf("T", "FB", "FS"),
-                arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE))
+        setAdapter(
+            arrayOf("T", "FB", "FS"),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
+        )
         // - FS ----|- FB ------ T -|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // - FS --|--- FB ------| T -
-                .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE))
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - FS --|--- FB ------| T -
+            .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE))
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun horiz_ltr_rev_notVis_anchor_overSeam() {
-        setAdapter(arrayOf("FB", "FS", "T"),
-                arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE))
+        setAdapter(
+            arrayOf("FB", "FS", "T"),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
+        )
         //  T - FS --|--- FB ------|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Should move items left, crossing over the seam between FB (0) and T (2)
-                // FS ----|- FB ------ T|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items left, crossing over the seam between FB (0) and T (2)
+            // FS ----|- FB ------ T|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 2)
     }
 
     @Test
     fun horiz_ltr_rev_notVis_optAnchor_inLoop() {
-        setAdapter(arrayOf("FS", "FB", "T"),
-                arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE))
+        setAdapter(
+            arrayOf("FS", "FB", "T"),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE)
+        )
         // T -----|- FB ------ FS - |
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Should move items right, even though the other way is technically shorter.
-                // |- T ------ FB -|---- FS
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items right, even though the other way is technically shorter.
+            // |- T ------ FB -|---- FS
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun horiz_ltr_rev_notVis_optAnchor_overSeam() {
-        setAdapter(arrayOf("T", "FS", "FB"),
-                arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)))
+        setAdapter(
+            arrayOf("T", "FS", "FB"),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
+        )
         // ------ FB --|--- FS - T -|
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // |----- FB -----| - FS - T -
-                .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + OTHER_SIZE)))
-                // Should move items right, crossing over the seam between FB (2) and T (0)
-                // |- T ------ FB -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // |----- FB -----| - FS - T -
+            .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + OTHER_SIZE)))
+            // Should move items right, crossing over the seam between FB (2) and T (0)
+            // |- T ------ FB -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 2)
     }
 
@@ -299,14 +315,14 @@ class ScrollToEstimatedShortestTest {
         // ----|- F ------ T -|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T partially visible on the right.
-                // --|--- F ----- T|-
-                .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
-                // ----|- F ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible on the right.
+            // --|--- F ----- T|-
+            .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE / 2))
+            // ----|- F ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -317,85 +333,93 @@ class ScrollToEstimatedShortestTest {
         // ----|- F ------ T -|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Make T partially visible on the left.
-                // -|T ------ F ---|--
-                .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + TARGET_SIZE / 2)))
-                // |- T ------ F -|----
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible on the left.
+            // -|T ------ F ---|--
+            .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + TARGET_SIZE / 2)))
+            // |- T ------ F -|----
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun horiz_rtl_notRev_notVis_anchor_inLoop() {
         setRtl()
-        setAdapter(arrayOf("T", "FB", "FS"),
-                arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE))
+        setAdapter(
+            arrayOf("T", "FB", "FS"),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
+        )
         // - FS ----|- FB ------ T -|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // - FS --|--- FB -----| T -
-                .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE))
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - FS --|--- FB -----| T -
+            .perform(RecyclerViewActions.scrollBy(x = -TARGET_SIZE))
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun horiz_rtl_notRev_notVis_anchor_overSeam() {
         setRtl()
-        setAdapter(arrayOf("FB", "FS", "T"),
-                arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE))
+        setAdapter(
+            arrayOf("FB", "FS", "T"),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
+        )
         // - T - FS ---|--- FB ------|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Should move items right, crossing over the seam between FB (0) and T (2)
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items right, crossing over the seam between FB (0) and T (2)
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 2)
     }
 
     @Test
     fun horiz_rtl_notRev_notVis_optAnchor_inLoop() {
         setRtl()
-        setAdapter(arrayOf("FS", "FB", "T"),
-                arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE))
+        setAdapter(
+            arrayOf("FS", "FB", "T"),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE)
+        )
         val layoutManager = setLayoutManager(HORIZ, false)
         // - T -----|- FB ------ Fs -|
         onView(withId(R.id.recycler))
-                // Should move items right, even though that is technically further.
-                // |- T ------ FB -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items right, even though that is technically further.
+            // |- T ------ FB -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun horiz_rtl_notRev_notVis_optAnchor_overSeam() {
         setRtl()
-        setAdapter(arrayOf("T", "FS", "FB"),
-                arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)))
+        setAdapter(
+            arrayOf("T", "FS", "FB"),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
+        )
         // ------ FB -|---- FS - T -|
         val layoutManager = setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // --|--- FB ------| FS - T -
-                .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + OTHER_SIZE)))
-                // Should move items right, crossing over the seam between FB (2) and T (0)
-                // |- T ------ FB -|---- FS
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // --|--- FB ------| FS - T -
+            .perform(RecyclerViewActions.scrollBy(x = -(TARGET_SIZE + OTHER_SIZE)))
+            // Should move items right, crossing over the seam between FB (2) and T (0)
+            // |- T ------ FB -|---- FS
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 2)
     }
 
@@ -406,13 +430,13 @@ class ScrollToEstimatedShortestTest {
         val layoutManager = setLayoutManager(HORIZ, true)
         // |- T ------ F -|----
         onView(withId(R.id.recycler))
-                // - T -|------ FB ------|
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
-                // |- T ------ F -|----
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T -|------ FB ------|
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE / 2))
+            // |- T ------ F -|----
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -423,86 +447,94 @@ class ScrollToEstimatedShortestTest {
         val layoutManager = setLayoutManager(HORIZ, true)
         // |- T ------ F -|----
         onView(withId(R.id.recycler))
-                // Make T partially visible on the right.
-                // ---|-- F ------ T|-
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE + TARGET_SIZE / 2))
-                // ----|- F ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible on the right.
+            // ---|-- F ------ T|-
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE + TARGET_SIZE / 2))
+            // ----|- F ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun horiz_rtl_rev_notVis_anchor_inLoop() {
         setRtl()
-        setAdapter(arrayOf("T", "FB", "FS"),
-                arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE))
+        setAdapter(
+            arrayOf("T", "FB", "FS"),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(HORIZ), OTHER_SIZE)
+        )
         // |- T ------ FB -|---- FS -
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // - T -|---- FB ------|- FS -
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
-                // |- T ------ FB -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T -|---- FB ------|- FS -
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE))
+            // |- T ------ FB -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun horiz_rtl_rev_notVis_anchor_overSeam() {
         setRtl()
-        setAdapter(arrayOf("FB", "FS", "T"),
-                arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE))
+        setAdapter(
+            arrayOf("FB", "FS", "T"),
+            arrayOf(fillerSize_notVis(HORIZ), OTHER_SIZE, TARGET_SIZE)
+        )
         val layoutManager = setLayoutManager(HORIZ, true)
         // |------ FB ---|-- FS - T -
         onView(withId(R.id.recycler))
-                // Should move items right, crossing over the seam between FB (0) and T (2)
-                // |- T ------ F -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items right, crossing over the seam between FB (0) and T (2)
+            // |- T ------ F -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isLeftAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun horiz_rtl_rev_notVis_optAnchor_inLoop() {
         setRtl()
-        setAdapter(arrayOf("FS", "FB", "T"),
-                arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE))
+        setAdapter(
+            arrayOf("FS", "FB", "T"),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(HORIZ), TARGET_SIZE)
+        )
         // |- FS ------ FB -|---- T -
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // - FS -|----- FB -----|- T -
-                .perform(RecyclerViewActions.scrollBy(x = OTHER_SIZE))
-                // FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // - FS -|----- FB -----|- T -
+            .perform(RecyclerViewActions.scrollBy(x = OTHER_SIZE))
+            // FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 2)
     }
 
     @Test
     fun horiz_rtl_rev_notVis_optAnchor_overSeam() {
         setRtl()
-        setAdapter(arrayOf("T", "FS", "FB"),
-                arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ)))
+        setAdapter(
+            arrayOf("T", "FS", "FB"),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(HORIZ))
+        )
         // |- T - FS ---|-- FB ------
         val layoutManager = setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // - T - FS -|----- FB --|---
-                .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE + OTHER_SIZE ))
-                // Should move items left, crossing over the seam between FB (2) and T (0)
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T - FS -|----- FB --|---
+            .perform(RecyclerViewActions.scrollBy(x = TARGET_SIZE + OTHER_SIZE))
+            // Should move items left, crossing over the seam between FB (2) and T (0)
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isRightAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -512,14 +544,14 @@ class ScrollToEstimatedShortestTest {
         // |- T ------ F -|----
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // Make T partially visible at the top.
-                // -|T ------ F --|---
-                .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE / 2))
-                // |- T ------ F -|----
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible at the top.
+            // -|T ------ F --|---
+            .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE / 2))
+            // |- T ------ F -|----
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
@@ -529,81 +561,89 @@ class ScrollToEstimatedShortestTest {
         val layoutManager = setLayoutManager(VERT, false)
         // |- T ------ F -|----
         onView(withId(R.id.recycler))
-                // Make T partially visible at the bottom.
-                // ---|-- F ------ T|-
-                .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE + TARGET_SIZE / 2))
-                // ----|- F ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible at the bottom.
+            // ---|-- F ------ T|-
+            .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE + TARGET_SIZE / 2))
+            // ----|- F ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun vert_notRev_notVis_anchor_inLoop() {
-        setAdapter(arrayOf("T", "FB", "FS"),
-                arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE))
+        setAdapter(
+            arrayOf("T", "FB", "FS"),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE)
+        )
         // |- T ------ FB -|---- FS -
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // - T |------ FB -----| FS -
-                .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE))
-                // |- T ------ FB -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T |------ FB -----| FS -
+            .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE))
+            // |- T ------ FB -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun vert_notRev_notVis_anchor_overSeam() {
-        setAdapter(arrayOf("FB", "FS", "T"),
-                arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE))
+        setAdapter(
+            arrayOf("FB", "FS", "T"),
+            arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE)
+        )
         // |------ FB ----|-- FS - T -
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // |- T ------ FB -|---- FS
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // |- T ------ FB -|---- FS
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun vert_notRev_notVis_optAnchor_inLoop() {
-        setAdapter(arrayOf("FS", "FB", "T"),
-                arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE))
+        setAdapter(
+            arrayOf("FS", "FB", "T"),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE)
+        )
         // | - FS ------ FB -|------ T -
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // Should move items up, even though this is technically further.
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollBy(y = OTHER_SIZE))
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items up, even though this is technically further.
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollBy(y = OTHER_SIZE))
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 2)
     }
 
     @Test
     fun vert_notRev_notVis_optAnchor_overSeam() {
-        setAdapter(arrayOf("T", "FS", "FB"),
-                arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT)))
+        setAdapter(
+            arrayOf("T", "FS", "FB"),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT))
+        )
         // |- T - FS ----|- FB ------
         val layoutManager = setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // - T - FS | ----- FB ------|
-                // Should move items up, crossing over the seam between FB (2) and T (0)
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE + OTHER_SIZE))
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - T - FS | ----- FB ------|
+            // Should move items up, crossing over the seam between FB (2) and T (0)
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollBy(y = TARGET_SIZE + OTHER_SIZE))
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -613,14 +653,14 @@ class ScrollToEstimatedShortestTest {
         val layoutManager = setLayoutManager(VERT, true)
         // ----|- F ------ T -|
         onView(withId(R.id.recycler))
-                // Make T only partially visible at the bottom.
-                // --|--- F ------ T|-
-                .perform(RecyclerViewActions.scrollBy(y = -TARGET_SIZE / 2))
-                // ----|- F ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T only partially visible at the bottom.
+            // --|--- F ------ T|-
+            .perform(RecyclerViewActions.scrollBy(y = -TARGET_SIZE / 2))
+            // ----|- F ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
@@ -630,81 +670,89 @@ class ScrollToEstimatedShortestTest {
         // ----|- F ------ T -|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Make T partially visible at the top.
-                // -|T ------ F ---|--
-                .perform(RecyclerViewActions.scrollBy(y = -(TARGET_SIZE + TARGET_SIZE / 2)))
-                // |- T ------ F -|----
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // Make T partially visible at the top.
+            // -|T ------ F ---|--
+            .perform(RecyclerViewActions.scrollBy(y = -(TARGET_SIZE + TARGET_SIZE / 2)))
+            // |- T ------ F -|----
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun vert_rev_notVis_anchor_inLoop() {
-        setAdapter(arrayOf("T", "FB", "FS"),
-                arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE))
+        setAdapter(
+            arrayOf("T", "FB", "FS"),
+            arrayOf(TARGET_SIZE, fillerSize_notVis(VERT), OTHER_SIZE)
+        )
         // - FS ----|- FB ------ T -|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // - FS --|--- FB ------| T -
-                .perform(RecyclerViewActions.scrollBy(y = -TARGET_SIZE))
-                // - FS ----|- FB ------ T -|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // - FS --|--- FB ------| T -
+            .perform(RecyclerViewActions.scrollBy(y = -TARGET_SIZE))
+            // - FS ----|- FB ------ T -|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 1 && layoutManager.bottomRightIndex == 0)
     }
 
     @Test
     fun vert_rev_notVis_anchor_overSeam() {
-        setAdapter(arrayOf("FB", "FS", "T"),
-                arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE))
+        setAdapter(
+            arrayOf("FB", "FS", "T"),
+            arrayOf(fillerSize_notVis(VERT), OTHER_SIZE, TARGET_SIZE)
+        )
         //  T - FS --|--- FB ------|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Should move items up, crossing over the seam between FB (0) and T (2)
-                // FS ----|- FB ------ T|
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items up, crossing over the seam between FB (0) and T (2)
+            // FS ----|- FB ------ T|
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isBottomAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 2)
     }
 
     @Test
     fun vert_rev_notVis_optAnchor_inLoop() {
-        setAdapter(arrayOf("FS", "FB", "T"),
-                arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE))
+        setAdapter(
+            arrayOf("FS", "FB", "T"),
+            arrayOf(OTHER_SIZE, fillerSize_notVis(VERT), TARGET_SIZE)
+        )
         // T -----|- FB ------ FS - |
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Should move items down, even though the other way is technically shorter.
-                // |- T ------ FB -|---- FS
-                .perform(RecyclerViewActions.scrollToPositionViaManager(2))
+            // Should move items down, even though the other way is technically shorter.
+            // |- T ------ FB -|---- FS
+            .perform(RecyclerViewActions.scrollToPositionViaManager(2))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 2 && layoutManager.bottomRightIndex == 1)
     }
 
     @Test
     fun vert_rev_notVis_optAnchor_overSeam() {
-        setAdapter(arrayOf("T", "FS", "FB"),
-                arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT)))
+        setAdapter(
+            arrayOf("T", "FS", "FB"),
+            arrayOf(TARGET_SIZE, OTHER_SIZE, fillerSize_notVis(VERT))
+        )
         // ------ FB --|--- FS - T -|
         val layoutManager = setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // |----- FB -----| - FS - T -
-                .perform(RecyclerViewActions.scrollBy(y = -(TARGET_SIZE + OTHER_SIZE )))
-                // Should move items down, crossing over the seam between FB (2) and T (0)
-                // |- T ------ FB -|---- FS -
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0))
+            // |----- FB -----| - FS - T -
+            .perform(RecyclerViewActions.scrollBy(y = -(TARGET_SIZE + OTHER_SIZE)))
+            // Should move items down, crossing over the seam between FB (2) and T (0)
+            // |- T ------ FB -|---- FS -
+            .perform(RecyclerViewActions.scrollToPositionViaManager(0))
 
         onView(withText("T"))
-                .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
+            .check((::isTopAlignedWithPadding)(withId(R.id.recycler)))
         assert(layoutManager.topLeftIndex == 0 && layoutManager.bottomRightIndex == 2)
     }
 
