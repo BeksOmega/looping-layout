@@ -1,21 +1,12 @@
 apply plugin: 'maven-publish'
 apply plugin: 'signing'
 
-task androidSourcesJar(type: Jar) {
-    archiveClassifier.set('sources')
-    if (project.plugins.findPlugin("com.android.library")) {
-        // For Android libraries
-        from android.sourceSets.main.java.srcDirs
-        from android.sourceSets.main.kotlin.srcDirs
-    } else {
-        // For pure Kotlin libraries, in case you have them
+if (!project.plugins.findPlugin("com.android.library")) {
+    tasks.register('androidSourcesJar', Jar) {
+        archiveClassifier.set('sources')
         from sourceSets.main.java.srcDirs
         from sourceSets.main.kotlin.srcDirs
     }
-}
-
-artifacts {
-    archives androidSourcesJar
 }
 
 group = PUBLISH_GROUP_ID
@@ -26,18 +17,17 @@ afterEvaluate {
         publications {
             release(MavenPublication) {
                 // The coordinates of the library
-                groupId PUBLISH_GROUP_ID
-                artifactId PUBLISH_ARTIFACT_ID
-                version PUBLISH_VERSION
+                groupId = PUBLISH_GROUP_ID
+                artifactId = PUBLISH_ARTIFACT_ID
+                version = PUBLISH_VERSION
 
                 // Two artifacts, the `aar` (or `jar`) and the sources
                 if (project.plugins.findPlugin("com.android.library")) {
                     from components.release
                 } else {
                     from components.java
+                    artifact tasks.named('androidSourcesJar')
                 }
-
-                artifact androidSourcesJar
 
                 // Meta data
                 pom {
@@ -71,10 +61,12 @@ afterEvaluate {
 }
 
 signing {
-    useInMemoryPgpKeys(
-            rootProject.ext["signing.keyId"],
-            rootProject.ext["signing.key"],
-            rootProject.ext["signing.password"],
-    )
+    def signingKeyId = rootProject.ext["signing.keyId"]?.toString()
+    def signingKey = rootProject.ext["signing.key"]?.toString()
+    def signingPassword = rootProject.ext["signing.password"]?.toString()
+    required = { signingKey != null && !signingKey.trim().isEmpty() }
+    if (signingKey != null && !signingKey.trim().isEmpty()) {
+        useInMemoryPgpKeys(signingKeyId, signingKey, signingPassword)
+    }
     sign publishing.publications
 }
