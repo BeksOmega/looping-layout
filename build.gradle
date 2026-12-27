@@ -5,6 +5,7 @@ buildscript {
 
     repositories {
         google()
+        mavenCentral()
         jcenter()
     }
     dependencies {
@@ -27,6 +28,7 @@ apply from: "${rootDir}/scripts/publish-root.gradle"
 allprojects {
     repositories {
         google()
+        mavenCentral()
         jcenter()
     }
 }
