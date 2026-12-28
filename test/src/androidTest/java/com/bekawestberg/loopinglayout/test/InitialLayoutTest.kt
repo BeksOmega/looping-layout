@@ -14,17 +14,20 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.view.View
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.NoMatchingViewException
 import androidx.test.espresso.ViewAssertion
-import androidx.test.espresso.assertion.PositionAssertions.*
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyAbove
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyBelow
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyLeftOf
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyRightOf
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
@@ -41,7 +44,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-
 /**
  * Instrumented test, which will execute on an Android device.
  *
@@ -52,10 +54,9 @@ import org.junit.runner.RunWith
 class InitialLayoutTest {
 
     internal var TAG = "InitialLayoutTest"
-    
-    private val HORIZ = LoopingLayoutManager.HORIZONTAL;
-    private val VERT = LoopingLayoutManager.VERTICAL;
 
+    private val HORIZ = LoopingLayoutManager.HORIZONTAL
+    private val VERT = LoopingLayoutManager.VERTICAL
 
     @get:Rule var activityRule = ActivityTestRule(ActivityGeneric::class.java)
 
@@ -70,21 +71,21 @@ class InitialLayoutTest {
 
     @Test
     fun horiz_ltr_notRev() {
-        setUpAdapter();
+        setUpAdapter()
         setLayoutManager(HORIZ, false)
         assertStartsLeft()
     }
 
     @Test
     fun horiz_ltr_rev() {
-        setUpAdapter();
+        setUpAdapter()
         setLayoutManager(HORIZ, true)
         assertStartsRight()
     }
 
     @Test
     fun horiz_rtl_notRev() {
-        setUpAdapter();
+        setUpAdapter()
         setRtl()
         setLayoutManager(HORIZ, false)
         assertStartsRight()
@@ -92,7 +93,7 @@ class InitialLayoutTest {
 
     @Test
     fun horiz_rtl_rev() {
-        setUpAdapter();
+        setUpAdapter()
         setRtl()
         setLayoutManager(HORIZ, true)
         assertStartsLeft()
@@ -100,21 +101,23 @@ class InitialLayoutTest {
 
     @Test
     fun vert_notRev() {
-        setUpAdapter();
+        setUpAdapter()
         setLayoutManager(VERT, false)
         assertStartsTop()
     }
 
     @Test
     fun vert_rev() {
-        setUpAdapter();
+        setUpAdapter()
         setLayoutManager(VERT, true)
         assertStartsBottom()
     }
 
     private fun setUpAdapter() {
-        setAdapter(Array(16) { i -> i.toString()},
-                   Array(16) { i -> 250})
+        setAdapter(
+            Array(16) { i -> i.toString() },
+            Array(16) { i -> 250 }
+        )
     }
 
     private fun matchExists(matcher: Matcher<View>): Boolean {
@@ -131,7 +134,7 @@ class InitialLayoutTest {
         isCorrectRelativeTo: (matcher: Matcher<View>) -> ViewAssertion
     ) {
         onView(withText("0"))
-                .check(isAlignedCorrectly(withId(R.id.recycler)))
+            .check(isAlignedCorrectly(withId(R.id.recycler)))
 
         var checkIndex = 0
         while (true) {
