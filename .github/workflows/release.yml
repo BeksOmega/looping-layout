@@ -48,8 +48,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build release AAR and sources JAR
-        run: ./gradlew :library:assembleRelease :library:sourceReleaseJar
+      - name: Build release AAR, sources JAR, and Javadoc JAR
+        run: ./gradlew :library:assembleRelease :library:sourceReleaseJar :library:javaDocReleaseJar
 
       - name: Collect artifacts and generate SHA-256 checksums
         id: collect-artifacts
@@ -64,6 +64,7 @@ jobs:
 
           AAR_FILE="library/build/outputs/aar/library-release.aar"
           SOURCES_JAR="library/build/intermediates/source_jar/release/release-sources.jar"
+          JAVADOC_JAR="library/build/intermediates/java_doc_jar/release/release-javadoc.jar"
 
           if [ ! -f "$AAR_FILE" ]; then
             echo "::error::Expected release AAR not found at '$AAR_FILE'"
@@ -73,14 +74,23 @@ jobs:
             echo "::error::Expected sources JAR not found at '$SOURCES_JAR'"
             exit 1
           fi
+          if [ ! -f "$JAVADOC_JAR" ]; then
+            echo "::error::Expected Javadoc JAR not found at '$JAVADOC_JAR'"
+            exit 1
+          fi
 
           mkdir -p release-artifacts
           cp "$AAR_FILE" "release-artifacts/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar"
           cp "$SOURCES_JAR" "release-artifacts/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar"
+          cp "$JAVADOC_JAR" "release-artifacts/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar"
 
           (
             cd release-artifacts
-            sha256sum "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar" "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar" > SHA256SUMS.txt
+            sha256sum \
+              "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar" \
+              "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar" \
+              "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar" \
+              > SHA256SUMS.txt
           )
           cat release-artifacts/SHA256SUMS.txt
 
@@ -138,12 +148,13 @@ jobs:
           PUBLISH_ARTIFACT_ID: ${{ needs.build-and-verify.outputs.publish_artifact_id }}
         run: |
           set -euo pipefail
-          ./gradlew :library:assembleRelease :library:sourceReleaseJar
+          ./gradlew :library:assembleRelease :library:sourceReleaseJar :library:javaDocReleaseJar
 
           VERIFY_DIR="$(mktemp -d)"
           trap 'rm -rf "$VERIFY_DIR"' EXIT
           cp "library/build/outputs/aar/library-release.aar" "${VERIFY_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar"
           cp "library/build/intermediates/source_jar/release/release-sources.jar" "${VERIFY_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar"
+          cp "library/build/intermediates/java_doc_jar/release/release-javadoc.jar" "${VERIFY_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar"
           cp release-artifacts/SHA256SUMS.txt "$VERIFY_DIR/"
           (
             cd "$VERIFY_DIR"
