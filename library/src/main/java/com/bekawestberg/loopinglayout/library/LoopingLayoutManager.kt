@@ -32,7 +32,6 @@ import androidx.recyclerview.widget.OrientationHelper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.LayoutManager
 import androidx.recyclerview.widget.RecyclerView.LayoutParams
-import java.lang.Math.min
 import kotlin.math.abs
 
 public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.ScrollVectorProvider {
@@ -43,6 +42,12 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
      * changes.
      */
     private var layoutRequest = LayoutRequest(anchorIndex = 0)
+
+    /**
+     * Tracks whether the most recent [onLayoutChildren] pass actually laid out views (or cleared
+     * views for an empty adapter) rather than returning early on a zero-size pass.
+     */
+    private var didLayoutChildren = false
 
     /**
      * The amount of extra (i.e. not visible) space to fill up with views after we have filled up
@@ -194,10 +199,17 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
     }
 
     public override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
+        didLayoutChildren = false
         if (state.itemCount == 0) {
             removeAndRecycleAllViews(recycler)
             topLeftIndex = 0
             bottomRightIndex = 0
+            didLayoutChildren = true
+            return
+        }
+
+        val size = if (orientation == HORIZONTAL) layoutWidth else layoutHeight
+        if (size <= 0) {
             return
         }
 
@@ -211,15 +223,25 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
         // Hence the direction is inverted.
         val movementDir = getMovementDirectionFromAdapterDirection(-layoutRequest.adapterDirection)
         var prevItem: ListItem? = null
-        val size = if (orientation == HORIZONTAL) layoutWidth else layoutHeight
+        val clampedAnchorIndex = layoutRequest.anchorIndex.coerceIn(0, state.itemCount - 1)
+        val requestedScrollOffset = if (clampedAnchorIndex == layoutRequest.anchorIndex) {
+            layoutRequest.scrollOffset
+        } else {
+            0
+        }
         var sizeFilled = 0
-        var index = min(layoutRequest.anchorIndex, state.itemCount - 1)
+        var index = clampedAnchorIndex
         while (sizeFilled < size) {
             val view = createViewForIndex(index, movementDir, recycler)
             val item = getItemForView(movementDir, view)
             var layoutRect = getNonScrollingEdges(view)
-            layoutRect = prevItem?.getPositionOfItemFollowingSelf(item, layoutRect)
-                ?: item.getPositionOfSelfAsFirst(layoutRect, layoutRequest.scrollOffset)
+            layoutRect = if (prevItem == null) {
+                val scrollOffset = requestedScrollOffset.coerceIn(0, (item.size - 1).coerceAtLeast(0))
+                sizeFilled = -scrollOffset
+                item.getPositionOfSelfAsFirst(layoutRect, scrollOffset)
+            } else {
+                prevItem.getPositionOfItemFollowingSelf(item, layoutRect)
+            }
             layoutDecorated(
                 view,
                 layoutRect.left,
@@ -234,17 +256,20 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
         }
 
         if (movementDir == TOWARDS_TOP_LEFT) {
-            bottomRightIndex = layoutRequest.anchorIndex
+            bottomRightIndex = clampedAnchorIndex
             topLeftIndex = stepIndex(index, -movementDir, state, false)
         } else {
-            topLeftIndex = layoutRequest.anchorIndex
+            topLeftIndex = clampedAnchorIndex
             bottomRightIndex = stepIndex(index, -movementDir, state, false)
         }
+        didLayoutChildren = true
     }
 
     public override fun onLayoutCompleted(state: RecyclerView.State?) {
         super.onLayoutCompleted(state)
-        layoutRequest.finishProcessing()
+        if (didLayoutChildren) {
+            layoutRequest.finishProcessing()
+        }
     }
 
     public override fun canScrollVertically(): Boolean {
@@ -422,11 +447,19 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
      * top-most view.
      */
     private fun getInitialItem(movementDir: Int): ListItem {
-        val initialView = if (movementDir == TOWARDS_LOWER_INDICES) {
-            getChildAt(0)
+        val range = if (movementDir == TOWARDS_TOP_LEFT) {
+            0 until childCount
         } else {
-            getChildAt(childCount - 1)
+            childCount - 1 downTo 0
         }
+        val initialView = range.asSequence()
+            .mapNotNull { getChildAt(it) }
+            .firstOrNull { viewIsVisible(it) }
+            ?: if (movementDir == TOWARDS_TOP_LEFT) {
+                getChildAt(0)
+            } else {
+                getChildAt(childCount - 1)
+            }
         // initialView should never be null, so we'll just ask for an exception.
         return getItemForView(movementDir, initialView!!)
     }
@@ -1139,7 +1172,8 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
          * to lay out views the user can't see.
          */
         public override fun onStop() {
-            (layoutManager as LoopingLayoutManager).extraLayoutSpace = 0
+            super.onStop()
+            (layoutManager as? LoopingLayoutManager)?.extraLayoutSpace = 0
         }
 
         public override fun computeScrollVectorForPosition(targetPosition: Int): PointF? {
