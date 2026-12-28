@@ -7,10 +7,6 @@ import android.view.ViewParent
 import androidx.test.espresso.AmbiguousViewMatcherException
 import androidx.test.espresso.NoMatchingViewException
 import androidx.test.espresso.ViewAssertion
-import androidx.test.espresso.core.internal.deps.guava.base.Preconditions
-import androidx.test.espresso.core.internal.deps.guava.base.Predicate
-import androidx.test.espresso.core.internal.deps.guava.collect.Iterables
-import androidx.test.espresso.core.internal.deps.guava.collect.Iterators
 import androidx.test.espresso.matcher.ViewMatchers.assertThat
 import androidx.test.espresso.util.HumanReadables
 import androidx.test.espresso.util.TreeIterables.breadthFirstViewTraversal
@@ -79,20 +75,23 @@ object ViewAssertions {
     }
 
     internal fun findView(toView: Matcher<View>, root: View?): View {
-        Preconditions.checkNotNull(toView)
-        Preconditions.checkNotNull(root)
-        val viewPredicate = Predicate<View> { input -> toView.matches(input) }
-        val matchedViewIterator = Iterables.filter(breadthFirstViewTraversal(root!!), viewPredicate).iterator()
+        val nonNullRoot = checkNotNull(root)
+        val matchedViewIterator = breadthFirstViewTraversal(nonNullRoot)
+            .asSequence()
+            .filter { input -> toView.matches(input) }
+            .iterator()
         var matchedView: View? = null
         while (matchedViewIterator.hasNext()) {
             if (matchedView != null) {
                 // Ambiguous!
+                val view2 = matchedViewIterator.next()
+                val otherAmbiguousViews = matchedViewIterator.asSequence().toList().toTypedArray()
                 throw AmbiguousViewMatcherException.Builder()
-                    .withRootView(root)
+                    .withRootView(nonNullRoot)
                     .withViewMatcher(toView)
                     .withView1(matchedView)
-                    .withView2(matchedViewIterator.next())
-                    .withOtherAmbiguousViews(*(Iterators.toArray(matchedViewIterator, View::class.java) as Array<out View>))
+                    .withView2(view2)
+                    .withOtherAmbiguousViews(*otherAmbiguousViews)
                     .build()
             } else {
                 matchedView = matchedViewIterator.next()
@@ -101,7 +100,7 @@ object ViewAssertions {
         if (matchedView == null) {
             throw NoMatchingViewException.Builder()
                 .withViewMatcher(toView)
-                .withRootView(root)
+                .withRootView(nonNullRoot)
                 .build()
         }
         return matchedView
