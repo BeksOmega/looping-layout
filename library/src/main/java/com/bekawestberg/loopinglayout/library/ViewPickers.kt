@@ -79,13 +79,7 @@ public fun childClosestToMiddle(
         if (layoutManager.getPosition(view) != targetAdapterIndex) {
             continue
         }
-        val childMiddle = if (layoutManager.orientation == LoopingLayoutManager.HORIZONTAL) {
-            layoutManager.getDecoratedLeft(view) +
-                (layoutManager.getDecoratedMeasuredWidth(view) / 2)
-        } else {
-            layoutManager.getDecoratedTop(view) +
-                (layoutManager.getDecoratedMeasuredHeight(view) / 2)
-        }
+        val childMiddle = layoutManager.getChildMiddle(view)
         val distance = abs(childMiddle - layoutMiddle)
         if (distance < minDistance) {
             minDistance = distance

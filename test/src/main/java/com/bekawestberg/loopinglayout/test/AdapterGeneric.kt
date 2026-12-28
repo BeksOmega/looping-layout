@@ -17,6 +17,7 @@
 package com.bekawestberg.loopinglayout.test
 
 import android.graphics.Color
+import android.graphics.Rect
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -25,7 +26,8 @@ import androidx.recyclerview.widget.RecyclerView
 
 class AdapterGeneric(
     private var mDataset: Array<String>,
-    private var mSizes: Array<Int>? = null
+    private var mSizes: Array<Int>? = null,
+    private var mMargins: Array<Rect>? = null
 ) : RecyclerView.Adapter<AdapterGeneric.MyViewHolder>() {
 
     // Provide a reference to the views for each data item
@@ -64,6 +66,10 @@ class AdapterGeneric(
         val params = v.layoutParams
         params.width = mSizes?.get(position) ?: 250
         params.height = mSizes?.get(position) ?: 250
+        if (params is ViewGroup.MarginLayoutParams) {
+            val margin = mMargins?.get(position) ?: Rect()
+            params.setMargins(margin.left, margin.top, margin.right, margin.bottom)
+        }
         v.layoutParams = params
 
         Log.v(TAG, "binding")
@@ -72,6 +78,7 @@ class AdapterGeneric(
     fun updateData(dataSet: Array<String>, sizes: Array<Int>?) {
         mDataset = dataSet
         mSizes = sizes
+        mMargins = null
     }
 
     // Return the size of your data set (invoked by the layout manager)
