@@ -17,10 +17,6 @@ android {
         targetSdk = 37
     }
 
-    publishing {
-        singleVariant('release') {}
-    }
-
     buildTypes {
         release {
             minifyEnabled false
@@ -29,6 +25,11 @@ android {
     }
     namespace = 'com.bekawestberg.loopinglayout.library'
 
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 }
 
 dependencies {
