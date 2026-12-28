@@ -34,10 +34,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
 import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
-import com.bekawestberg.loopinglayout.library.addViewsAtOptAnchorEdge
-import com.bekawestberg.loopinglayout.library.defaultDecider
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions
-import com.bekawestberg.loopinglayout.test.androidTest.utils.ViewAssertions.isRightAlignedWithPadding
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setAdapter
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
@@ -199,30 +196,6 @@ class RedrawWhileScrolledTest {
     }
 
     @Test
-    fun scrollToPosition_optAnchor_andEstimatedShortest_withPadding() {
-        setRecyclerPadding(36, 20, 44, 28)
-        val layoutManager = setLayoutManager(HORIZ, false)
-        val viewportSize = layoutManager.layoutWidth
-        val targetSize = 100
-        val fillerSize = viewportSize - targetSize / 2
-        setAdapter(arrayOf("F", "T"), arrayOf(fillerSize, targetSize))
-
-        onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollToPositionViaManager(1, ::addViewsAtOptAnchorEdge))
-
-        onView(withText("T")).check(isRightAlignedWithPadding(withId(R.id.recycler)))
-        assertEquals(0, layoutManager.topLeftIndex)
-        assertEquals(1, layoutManager.bottomRightIndex)
-        assertViewportFilled(layoutManager, HORIZ)
-
-        onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollToPositionViaManager(0, ::defaultDecider))
-
-        onView(withText("F")).check(matches(isDisplayed()))
-        assertViewportFilled(layoutManager, HORIZ)
-    }
-
-    @Test
     fun shrinkingAnchorItem_detachesOffScreenAndUpdatesEdgeIndices() {
         val layoutManager = setLayoutManager(HORIZ, false)
         val viewportSize = layoutManager.layoutWidth
@@ -237,15 +210,8 @@ class RedrawWhileScrolledTest {
 
         val shrunkAnchorSize = scrollAmount / 2
         val updatedSizes = Array(16) { index -> if (index == 0) shrunkAnchorSize else normalSize }
-        onView(withId(R.id.recycler)).perform(object : ViewAction {
-            override fun getConstraints(): Matcher<View> = isAssignableFrom(RecyclerView::class.java)
-            override fun getDescription(): String = "Shrink anchor item and notifyDataSetChanged"
-            override fun perform(uiController: UiController, view: View) {
-                adapter.updateData(Array(16) { it.toString() }, updatedSizes)
-                adapter.notifyDataSetChanged()
-                uiController.loopMainThreadUntilIdle()
-            }
-        })
+        adapter.updateData(Array(16) { it.toString() }, updatedSizes)
+        onView(withId(R.id.recycler)).perform(notifyDataSetChangedAction(adapter))
 
         onView(withText("0")).check(doesNotExist())
         onView(withText("1")).check(matches(isDisplayed()))

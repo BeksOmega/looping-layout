@@ -201,12 +201,11 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         val movementDir = getMovementDirectionFromAdapterDirection(-layoutRequest.adapterDirection)
         var prevItem: ListItem? = null
         val size = if (orientation == HORIZONTAL) layoutWidth else layoutHeight
-        val scrollOffset = layoutRequest.scrollOffset.coerceAtLeast(0)
+        val scrollOffset = layoutRequest.scrollOffset
         var sizeFilled = if (size > 0) -scrollOffset else 0
         var index = min(layoutRequest.anchorIndex, state.itemCount - 1)
         var firstVisibleIndex = index
         var foundVisibleView = false
-        val leadingOffScreenViews = mutableListOf<View>()
         while (sizeFilled < size) {
             val view = createViewForIndex(index, movementDir, recycler)
             val item = getItemForView(movementDir, view)
@@ -217,21 +216,15 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
                     layoutRect.right, layoutRect.bottom)
 
             sizeFilled += item.size
-            if (!foundVisibleView) {
-                if (viewIsVisible(view)) {
-                    firstVisibleIndex = index
-                    foundVisibleView = true
-                } else {
-                    leadingOffScreenViews.add(view)
-                }
+            if (!foundVisibleView && viewIsVisible(view)) {
+                firstVisibleIndex = index
+                foundVisibleView = true
             }
             index = stepIndex(index, movementDir, state, false)
             prevItem = item
         }
 
-        for (view in leadingOffScreenViews) {
-            removeAndRecycleView(view, recycler)
-        }
+        scrapNonVisibleViews(recycler)
 
         if (movementDir == TOWARDS_TOP_LEFT) {
             bottomRightIndex = firstVisibleIndex
