@@ -69,8 +69,7 @@ object ViewAssertions {
     }
 
     internal fun findView(toView: Matcher<View>, root: View?): View {
-        Objects.requireNonNull(toView)
-        val nonNullRoot = Objects.requireNonNull(root)!!
+        val nonNullRoot = checkNotNull(root)
         val matchedViewIterator = breadthFirstViewTraversal(nonNullRoot)
                 .asSequence()
                 .filter { input -> toView.matches(input) }

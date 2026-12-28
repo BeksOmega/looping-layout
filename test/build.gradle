@@ -25,17 +25,17 @@ android {
 
 dependencies {
     implementation project(':library')
-    implementation 'androidx.core:core-ktx:1.17.0' // minSdk 21 ceiling (1.18+ requires minSdk 23/24)
-    implementation 'androidx.appcompat:appcompat:1.7.1' // minSdk 21 ceiling (1.8.0 requires minSdk 23)
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
-    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.core:core-ktx:1.10.1' // compileSdk 33 ceiling (1.12+ requires compileSdk 34+)
+    implementation 'androidx.appcompat:appcompat:1.6.1' // compileSdk 33 ceiling (1.7+ requires compileSdk 34+)
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4' // compileSdk 33 ceiling (2.2+ requires compileSdk 34+)
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
     androidTestImplementation 'androidx.test:rules:1.7.0'
     androidTestImplementation 'androidx.test:runner:1.7.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     androidTestImplementation 'androidx.test.espresso:espresso-contrib:3.7.0'
-    implementation 'com.google.android.material:material:1.13.0' // minSdk 21 ceiling (1.14.0 requires minSdk 23)
+    implementation 'com.google.android.material:material:1.9.0' // compileSdk 33 ceiling (1.10+ pulls activity:1.8.0 requiring compileSdk 34+)
 }
 repositories {
     mavenCentral()
