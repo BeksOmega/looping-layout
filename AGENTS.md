@@ -10,10 +10,10 @@ Guidelines for contributors and automated coding agents working on `looping-layo
 
 ## Toolchain requirements
 
-- **Gradle**: 7.5 (via `./gradlew`)
-- **Android Gradle Plugin**: 7.4.2
-- **Kotlin**: 1.8.0
-- **JDK**: 11 or 17 (Gradle 7.5 does not support JDK 21+; ensure `JAVA_HOME` points to JDK 11 or 17).
+- **Gradle**: 9.9.4 (via `./gradlew`)
+- **Android Gradle Plugin**: 9.5.3
+- **Kotlin**: 2.5.0
+- **JDK**: 17 or 21 (ensure `JAVA_HOME` points to JDK 17+).
 
 ## Local setup
 

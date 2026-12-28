@@ -1,15 +1,18 @@
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-parcelize'
+apply plugin: 'org.jetbrains.kotlin.plugin.parcelize'
 
 android {
-    compileSdkVersion 33
+    compileSdk 36
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 33
+        minSdk 21
 
         consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
 
     buildTypes {
@@ -18,7 +21,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
-    namespace 'com.bekawestberg.loopinglayout.library'
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+
+    namespace = 'com.bekawestberg.loopinglayout.library'
 
     lint {
         abortOnError = true
@@ -34,11 +44,32 @@ android {
     }
 }
 
-// kotlin.explicitApi() isn't applied to Android compile tasks on Kotlin 1.8.0, so pass the flag directly.
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    if (!name.contains("Test")) {
-        kotlinOptions.freeCompilerArgs += "-Xexplicit-api=strict"
+kotlin {
+    explicitApi()
+    abiValidation {
+        enabled = true
+        referenceDumpDir = layout.projectDirectory.dir("api")
     }
+}
+
+// AGP 9 built-in Kotlin does not yet automatically wire Android library classes into Kotlin's
+// built-in ABI validation dump task, so wire the release Kotlin compilation output explicitly.
+tasks.named("internalDumpKotlinAbi", org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiDumpTaskImpl).configure {
+    def releaseClasses = tasks.named("compileReleaseKotlin").map { it.outputs.files }
+    jvm.add(new org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiDumpTaskImpl.JvmTargetInfo("", files(releaseClasses)))
+    dependsOn("compileReleaseKotlin")
+}
+
+tasks.register("apiCheck") {
+    group = "verification"
+    description = "Checks that the public binary API matches the reference dump in api/library.api."
+    dependsOn("checkKotlinAbi")
+}
+
+tasks.register("apiDump") {
+    group = "verification"
+    description = "Updates the reference public binary API dump in api/library.api."
+    dependsOn("updateKotlinAbi")
 }
 
 dependencies {
