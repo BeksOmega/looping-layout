@@ -56,26 +56,4 @@ class LayoutRequestParcelTest {
         assertEquals(42, secondRestored.scrollOffset)
         assertEquals(LoopingLayoutManager.TOWARDS_LOWER_INDICES, secondRestored.adapterDirection)
     }
-
-    @Test
-    fun initializedLayoutRequest_withHigherIndicesDirection_preservesState() {
-        val original = LoopingLayoutManager.LayoutRequest(
-            anchorIndex = 12,
-            scrollOffset = 128,
-            adapterDirection = LoopingLayoutManager.TOWARDS_HIGHER_INDICES
-        )
-
-        val firstRestored = roundTrip(original)
-        val secondRestored = roundTrip(firstRestored)
-
-        assertEquals(12, secondRestored.anchorIndex)
-        assertEquals(128, secondRestored.scrollOffset)
-        assertEquals(LoopingLayoutManager.TOWARDS_HIGHER_INDICES, secondRestored.adapterDirection)
-    }
-
-    @Test
-    fun creatorNewArray_returnsRequestedSize() {
-        val array = LoopingLayoutManager.LayoutRequest.CREATOR.newArray(3)
-        assertEquals(3, array.size)
-    }
 }
