@@ -11,12 +11,16 @@ permissions:
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
+    outputs:
+      publish_version: ${{ steps.validate-tag.outputs.publish_version }}
+      publish_artifact_id: ${{ steps.collect-artifacts.outputs.publish_artifact_id }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Validate tag matches PUBLISH_VERSION
+        id: validate-tag
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
@@ -31,6 +35,8 @@ jobs:
             echo "::error::Tag version '$TAG_VERSION' (from '$TAG_NAME') does not match PUBLISH_VERSION '$PUBLISH_VERSION' in library/build.gradle"
             exit 1
           fi
+          echo "PUBLISH_VERSION=$PUBLISH_VERSION" >> "$GITHUB_ENV"
+          echo "publish_version=$PUBLISH_VERSION" >> "$GITHUB_OUTPUT"
           echo "Verified tag '$TAG_NAME' matches PUBLISH_VERSION '$PUBLISH_VERSION'."
 
       - name: Set up JDK 17
@@ -46,10 +52,15 @@ jobs:
         run: ./gradlew :library:assembleRelease :library:androidSourcesJar
 
       - name: Collect artifacts and generate SHA-256 checksums
+        id: collect-artifacts
         run: |
           set -euo pipefail
-          PUBLISH_VERSION="$(sed -n "s/^[[:space:]]*PUBLISH_VERSION[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" library/build.gradle | head -n 1)"
           PUBLISH_ARTIFACT_ID="$(sed -n "s/^[[:space:]]*PUBLISH_ARTIFACT_ID[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" library/build.gradle | head -n 1)"
+          if [ -z "$PUBLISH_ARTIFACT_ID" ]; then
+            echo "::error::Could not determine PUBLISH_ARTIFACT_ID from library/build.gradle"
+            exit 1
+          fi
+          echo "publish_artifact_id=$PUBLISH_ARTIFACT_ID" >> "$GITHUB_OUTPUT"
 
           AAR_FILE="library/build/outputs/aar/library-release.aar"
           SOURCES_JAR="library/build/libs/library-${PUBLISH_VERSION}-sources.jar"
@@ -112,6 +123,43 @@ jobs:
             release-artifacts/*.aar
             release-artifacts/*.jar
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Rebuild and verify Maven artifacts match checksums
+        env:
+          PUBLISH_VERSION: ${{ needs.build-and-verify.outputs.publish_version }}
+          PUBLISH_ARTIFACT_ID: ${{ needs.build-and-verify.outputs.publish_artifact_id }}
+        run: |
+          set -euo pipefail
+          ./gradlew :library:assembleRelease :library:androidSourcesJar
+
+          VERIFY_DIR="$(mktemp -d)"
+          trap 'rm -rf "$VERIFY_DIR"' EXIT
+          cp "library/build/outputs/aar/library-release.aar" "${VERIFY_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar"
+          cp "library/build/libs/library-${PUBLISH_VERSION}-sources.jar" "${VERIFY_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar"
+          cp release-artifacts/SHA256SUMS.txt "$VERIFY_DIR/"
+          (
+            cd "$VERIFY_DIR"
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Publish to Maven Central
+        env:
+          OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
+          SONATYPE_STAGING_PROFILE_ID: ${{ secrets.SONATYPE_STAGING_PROFILE_ID }}
+          SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: ./gradlew publishReleasePublicationToSonatypeRepository closeAndReleaseSonatypeStagingRepository
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,22 +172,3 @@ jobs:
             release-artifacts/SHA256SUMS.txt \
             --title "$TAG_NAME" \
             --generate-notes
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Publish to Maven Central
-        env:
-          OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
-          OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
-          SONATYPE_STAGING_PROFILE_ID: ${{ secrets.SONATYPE_STAGING_PROFILE_ID }}
-          SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: ./gradlew publishReleasePublicationToSonatypeRepository closeAndReleaseSonatypeStagingRepository
