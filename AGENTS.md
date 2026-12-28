@@ -18,11 +18,11 @@ Run all Gradle commands from the repository root with JDK 17:
   ```bash
   ./gradlew assembleDebug
   ```
-- **Run unit tests:**
+- **Run instrumented tests** (requires a connected Android device or emulator; neither module has JVM unit tests under `src/test`, so `testDebugUnitTest` runs no tests):
   ```bash
-  ./gradlew testDebugUnitTest
+  ./gradlew :test:connectedDebugAndroidTest
   ```
 - **Run Android Lint:**
   ```bash
-  ./gradlew lint
+  ./gradlew :library:lint  # :test lint has existing InvalidSetHasFixedSize errors
   ```
