@@ -16,6 +16,7 @@
 
 package com.bekawestberg.loopinglayout.test
 
+import android.content.Context
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
@@ -27,7 +28,6 @@ import androidx.test.rule.ActivityTestRule
 import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setAdapter
-import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -55,6 +55,20 @@ class RelayoutPreserveScrollTest {
         val bottomRightIndex: Int,
         val viewportFilled: Boolean
     )
+
+    private class TrackingLoopingLayoutManager(
+        context: Context,
+        orientation: Int,
+        reverseLayout: Boolean
+    ) : LoopingLayoutManager(context, orientation, reverseLayout) {
+        @Volatile
+        var onLayoutCompletedCallback: (() -> Unit)? = null
+
+        override fun onLayoutCompleted(state: RecyclerView.State?) {
+            super.onLayoutCompleted(state)
+            onLayoutCompletedCallback?.invoke()
+        }
+    }
 
     @Test
     fun horiz_ltr_notRev_manualScroll_preservesOffset() {
@@ -119,7 +133,7 @@ class RelayoutPreserveScrollTest {
     @Test
     fun adapterShrink_pastAnchorIndex_clampsIndicesAndResetsOffset() {
         val adapter = setAdapter(Array(16) { it.toString() }, Array(16) { 250 })
-        val layoutManager = setLayoutManager(VERT, false)
+        val layoutManager = setTrackingLayoutManager(VERT, false)
 
         onView(withId(R.id.recycler))
             .perform(RecyclerViewActions.scrollBy(y = 250 * 8 + 75))
@@ -128,11 +142,10 @@ class RelayoutPreserveScrollTest {
         assertEquals(8, beforeShrink.anchorIndex)
         assertEquals(75, beforeShrink.anchorOffset)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.updateData(Array(3) { it.toString() }, Array(3) { 250 })
             adapter.notifyDataSetChanged()
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterShrink = captureAnchorSnapshot(layoutManager)
         assertEquals(2, afterShrink.anchorIndex)
@@ -145,16 +158,15 @@ class RelayoutPreserveScrollTest {
     @Test
     fun emptyAdapter_notifyDataSetChanged_clearsViewsAndResetsIndices() {
         val adapter = setAdapter(Array(16) { it.toString() }, Array(16) { 250 })
-        val layoutManager = setLayoutManager(VERT, false)
+        val layoutManager = setTrackingLayoutManager(VERT, false)
 
         onView(withId(R.id.recycler))
             .perform(RecyclerViewActions.scrollBy(y = 325))
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.updateData(emptyArray(), emptyArray())
             adapter.notifyDataSetChanged()
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             assertEquals(0, layoutManager.childCount)
@@ -162,11 +174,10 @@ class RelayoutPreserveScrollTest {
             assertEquals(0, layoutManager.bottomRightIndex)
         }
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.updateData(Array(6) { it.toString() }, Array(6) { 250 })
             adapter.notifyDataSetChanged()
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterRepopulate = captureAnchorSnapshot(layoutManager)
         assertEquals(0, afterRepopulate.anchorIndex)
@@ -177,7 +188,7 @@ class RelayoutPreserveScrollTest {
     @Test
     fun resizedSmallerAnchorItem_clampsOffsetAndKeepsIndicesSynced() {
         val adapter = setAdapter(Array(16) { it.toString() }, Array(16) { 250 })
-        val layoutManager = setLayoutManager(VERT, false)
+        val layoutManager = setTrackingLayoutManager(VERT, false)
 
         onView(withId(R.id.recycler))
             .perform(RecyclerViewActions.scrollBy(y = 250 * 2 + 150))
@@ -186,12 +197,11 @@ class RelayoutPreserveScrollTest {
         assertEquals(2, beforeResize.anchorIndex)
         assertEquals(150, beforeResize.anchorOffset)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             val sizes = Array(16) { if (it == 2) 100 else 250 }
             adapter.updateData(Array(16) { it.toString() }, sizes)
             adapter.notifyItemChanged(2)
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterResize = captureAnchorSnapshot(layoutManager)
         assertEquals(2, afterResize.anchorIndex)
@@ -200,10 +210,9 @@ class RelayoutPreserveScrollTest {
         assertTrue(afterResize.viewportFilled)
 
         // A subsequent re-layout should remain synced with the visible anchor view.
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.notifyDataSetChanged()
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterSecondRelayout = captureAnchorSnapshot(layoutManager)
         assertSnapshotMatches("subsequent relayout after resize", afterResize, afterSecondRelayout)
@@ -218,7 +227,7 @@ class RelayoutPreserveScrollTest {
         if (rtl) {
             setRtl()
         }
-        val layoutManager = setLayoutManager(orientation, reverseLayout)
+        val layoutManager = setTrackingLayoutManager(orientation, reverseLayout)
 
         val forwardMovementDir = layoutManager.convertAdapterDirToMovementDir(
             LoopingLayoutManager.TOWARDS_HIGHER_INDICES
@@ -236,18 +245,16 @@ class RelayoutPreserveScrollTest {
         assertTrue("Expected non-zero scroll offset before re-layout", before.anchorOffset > 0)
         assertTrue("Expected viewport to be filled before re-layout", before.viewportFilled)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.notifyItemRangeChanged(0, adapter.itemCount)
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterRangeChanged = captureAnchorSnapshot(layoutManager)
         assertSnapshotMatches("notifyItemRangeChanged", before, afterRangeChanged)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.notifyDataSetChanged()
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterDataSetChanged = captureAnchorSnapshot(layoutManager)
         assertSnapshotMatches("notifyDataSetChanged", before, afterDataSetChanged)
@@ -262,7 +269,7 @@ class RelayoutPreserveScrollTest {
         if (rtl) {
             setRtl()
         }
-        val layoutManager = setLayoutManager(orientation, reverseLayout)
+        val layoutManager = setTrackingLayoutManager(orientation, reverseLayout)
         val recycler = activityRule.activity.findViewById<RecyclerView>(R.id.recycler)
 
         // Smooth scroll to an item, then stop mid-scroll once we have a non-zero offset so that
@@ -300,21 +307,52 @@ class RelayoutPreserveScrollTest {
         assertTrue("Expected non-zero scroll offset after smooth scroll", before.anchorOffset > 0)
         assertTrue("Expected viewport to be filled after smooth scroll", before.viewportFilled)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.notifyItemRangeChanged(0, adapter.itemCount)
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterRangeChanged = captureAnchorSnapshot(layoutManager)
         assertSnapshotMatches("notifyItemRangeChanged after smooth scroll", before, afterRangeChanged)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        runAndAwaitRelayout(layoutManager) {
             adapter.notifyDataSetChanged()
         }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val afterDataSetChanged = captureAnchorSnapshot(layoutManager)
         assertSnapshotMatches("notifyDataSetChanged after smooth scroll", before, afterDataSetChanged)
+    }
+
+    private fun setTrackingLayoutManager(
+        orientation: Int,
+        reverseLayout: Boolean
+    ): TrackingLoopingLayoutManager {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val layoutManager = TrackingLoopingLayoutManager(context, orientation, reverseLayout)
+        onView(withId(R.id.recycler))
+            .perform(RecyclerViewActions.setLayoutManager(layoutManager))
+        return layoutManager
+    }
+
+    private fun runAndAwaitRelayout(
+        layoutManager: TrackingLoopingLayoutManager,
+        action: () -> Unit
+    ) {
+        val latch = CountDownLatch(1)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            layoutManager.onLayoutCompletedCallback = {
+                layoutManager.onLayoutCompletedCallback = null
+                latch.countDown()
+            }
+            action()
+        }
+        val completed = latch.await(10, TimeUnit.SECONDS)
+        if (!completed) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                layoutManager.onLayoutCompletedCallback = null
+            }
+        }
+        assertTrue("Timed out waiting for RecyclerView re-layout", completed)
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
     }
 
     private fun assertSnapshotMatches(
