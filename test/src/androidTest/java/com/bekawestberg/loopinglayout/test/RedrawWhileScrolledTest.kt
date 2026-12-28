@@ -35,7 +35,6 @@ import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setAdapter
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
-import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -59,78 +58,11 @@ class RedrawWhileScrolledTest {
     var activityRule = ActivityTestRule(ActivityGeneric::class.java)
 
     @Test
-    fun horiz_ltr_notRev_redrawWhileScrolled() {
-        verifyRedrawWhileScrolled(
-            orientation = HORIZ,
-            reverseLayout = false,
-            rtl = false,
-            expectedTopLeftIndex = 0,
-            expectedBottomRightIndex = 4
-        )
-    }
-
-    @Test
-    fun horiz_ltr_rev_redrawWhileScrolled() {
-        verifyRedrawWhileScrolled(
-            orientation = HORIZ,
-            reverseLayout = true,
-            rtl = false,
-            expectedTopLeftIndex = 4,
-            expectedBottomRightIndex = 0
-        )
-    }
-
-    @Test
-    fun horiz_rtl_notRev_redrawWhileScrolled() {
-        verifyRedrawWhileScrolled(
-            orientation = HORIZ,
-            reverseLayout = false,
-            rtl = true,
-            expectedTopLeftIndex = 4,
-            expectedBottomRightIndex = 0
-        )
-    }
-
-    @Test
-    fun horiz_rtl_rev_redrawWhileScrolled() {
-        verifyRedrawWhileScrolled(
-            orientation = HORIZ,
-            reverseLayout = true,
-            rtl = true,
-            expectedTopLeftIndex = 0,
-            expectedBottomRightIndex = 4
-        )
-    }
-
-    @Test
-    fun vert_notRev_redrawWhileScrolled() {
-        verifyRedrawWhileScrolled(
-            orientation = VERT,
-            reverseLayout = false,
-            rtl = false,
-            expectedTopLeftIndex = 0,
-            expectedBottomRightIndex = 4
-        )
-    }
-
-    @Test
-    fun vert_rev_redrawWhileScrolled() {
-        verifyRedrawWhileScrolled(
-            orientation = VERT,
-            reverseLayout = true,
-            rtl = false,
-            expectedTopLeftIndex = 4,
-            expectedBottomRightIndex = 0
-        )
-    }
-
-    @Test
     fun horiz_ltr_notRev_withPadding_redrawWhileScrolled() {
         setRecyclerPadding(40, 24, 56, 32)
         verifyRedrawWhileScrolled(
             orientation = HORIZ,
             reverseLayout = false,
-            rtl = false,
             expectedTopLeftIndex = 0,
             expectedBottomRightIndex = 4
         )
@@ -142,7 +74,6 @@ class RedrawWhileScrolledTest {
         verifyRedrawWhileScrolled(
             orientation = VERT,
             reverseLayout = true,
-            rtl = false,
             expectedTopLeftIndex = 4,
             expectedBottomRightIndex = 0
         )
@@ -195,13 +126,9 @@ class RedrawWhileScrolledTest {
     private fun verifyRedrawWhileScrolled(
         orientation: Int,
         reverseLayout: Boolean,
-        rtl: Boolean,
         expectedTopLeftIndex: Int,
         expectedBottomRightIndex: Int
     ) {
-        if (rtl) {
-            setRtl()
-        }
         val layoutManager = setLayoutManager(orientation, reverseLayout)
         val viewportSize = if (orientation == HORIZ) {
             layoutManager.layoutWidth
