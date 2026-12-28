@@ -174,16 +174,12 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
     public override fun onSaveInstanceState(): Parcelable? {
         // All of this information is based on keeping the item currently at the anchor edge
         // at the anchor edge.
-        if (childCount == 0) {  // Occurs if the screen is off on startup.
-            return null
-        }
         val direction = getMovementDirectionFromAdapterDirection(TOWARDS_LOWER_INDICES)
-        val initialIndex = getInitialIndex(direction)
-        return if (initialIndex == RecyclerView.NO_POSITION) {
+        return if (childCount == 0) {  // Occurs if the screen is off on startup.
             null
         } else {
             LayoutRequest(
-                    anchorIndex = initialIndex,
+                    anchorIndex = getInitialIndex(direction),
                     scrollOffset = getInitialItem(direction).hiddenSize)
         }
     }
@@ -1137,35 +1133,25 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
      */
     @VisibleForTesting
     internal class LayoutRequest() : Parcelable {
-        private var _anchorIndex: Int = RecyclerView.NO_POSITION
-
         /**
          * The target adapter index we want to layout at the edge associated with the adapterDirection
          */
-        public var anchorIndex: Int
+        public var anchorIndex: Int = RecyclerView.NO_POSITION
             get() {
                 if (!hasBeenInitialized) throw Exception("LayoutRequest has not been initialized.")
-                return _anchorIndex
+                return field
             }
-            private set(value) {
-                _anchorIndex = value
-            }
-
-        private var _scrollOffset: Int = 0
+            private set
 
         /**
          * The amount (in pixels) of the view associated with the anchorIndex that should be hidden.
          */
-        public var scrollOffset: Int
+        public var scrollOffset: Int = 0
             get() {
                 if (!hasBeenInitialized) throw Exception("LayoutRequest has not been initialized.")
-                return _scrollOffset
+                return field
             }
-            private set(value) {
-                _scrollOffset = value
-            }
-
-        private var _adapterDirection: Int = TOWARDS_LOWER_INDICES
+            private set
 
         /**
          * Tells us which edge the view associated with the [anchorIndex] should be laid out at. If
@@ -1173,14 +1159,12 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
          * associated with the zero adapter index was originally laid out at. If it is
          * [TOWARDS_HIGHER_INDICES] it will be the opposite edge.
          */
-        public var adapterDirection: Int
+        public var adapterDirection: Int = TOWARDS_LOWER_INDICES
             get() {
                 if (!hasBeenInitialized) throw Exception("LayoutRequest has not been initialized.")
-                return _adapterDirection
+                return field
             }
-            private set(value) {
-                _adapterDirection = value
-            }
+            private set
 
         /**
          * A directional decider used to pick a direction to "move" in if one was not provided
@@ -1196,9 +1180,9 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         private var hasBeenInitialized = false
 
         public constructor(parcel: Parcel) : this() {
-            _anchorIndex = parcel.readInt()
-            _scrollOffset = parcel.readInt()
-            _adapterDirection = parcel.readInt()
+            anchorIndex = parcel.readInt()
+            scrollOffset = parcel.readInt()
+            adapterDirection = parcel.readInt()
             hasBeenInitialized = parcel.readInt() != 0
         }
 
@@ -1261,9 +1245,9 @@ open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScroller.Scr
         }
 
         public override fun writeToParcel(parcel: Parcel, flags: Int) {
-            parcel.writeInt(_anchorIndex)
-            parcel.writeInt(_scrollOffset)
-            parcel.writeInt(_adapterDirection)
+            parcel.writeInt(anchorIndex)
+            parcel.writeInt(scrollOffset)
+            parcel.writeInt(adapterDirection)
             parcel.writeInt(if (hasBeenInitialized) 1 else 0)
         }
 

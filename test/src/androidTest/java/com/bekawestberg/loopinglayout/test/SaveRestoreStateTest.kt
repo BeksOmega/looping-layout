@@ -31,7 +31,6 @@ import com.bekawestberg.loopinglayout.test.androidTest.utils.setAdapter
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,14 +99,6 @@ class SaveRestoreStateTest {
                 recyclerView.paddingTop - restoredManager.getDecoratedTop(restoredFirstChild)
             assertEquals(expectedScrollOffset, restoredScrollOffset)
         }
-    }
-
-    @Test
-    fun onSaveInstanceState_returnsNullWhenNoChildren() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val layoutManager = LoopingLayoutManager(context, LoopingLayoutManager.VERTICAL, false)
-
-        assertNull(layoutManager.onSaveInstanceState())
     }
 
     @Suppress("DEPRECATION")

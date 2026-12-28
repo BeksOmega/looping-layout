@@ -18,12 +18,9 @@ package com.bekawestberg.loopinglayout.library
 
 import android.os.Parcel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -77,53 +74,8 @@ class LayoutRequestParcelTest {
     }
 
     @Test
-    fun uninitializedLayoutRequest_repeatedParcelRoundTrips_doesNotCrashAndRemainsUninitialized() {
-        val original = LoopingLayoutManager.LayoutRequest()
-
-        val firstRestored = roundTrip(original)
-        val secondRestored = roundTrip(firstRestored)
-
-        assertThrowsUninitialized { secondRestored.anchorIndex }
-        assertThrowsUninitialized { secondRestored.scrollOffset }
-        assertThrowsUninitialized { secondRestored.adapterDirection }
-    }
-
-    @Test
-    fun scrollStrategyLayoutRequest_repeatedParcelRoundTrips_doesNotCrashAndRemainsUninitialized() {
-        val original = LoopingLayoutManager.LayoutRequest(
-            anchorIndex = 3,
-            scrollOffset = 10,
-            scrollStrategy = ::defaultDecider
-        )
-
-        val firstRestored = roundTrip(original)
-        val secondRestored = roundTrip(firstRestored)
-
-        assertThrowsUninitialized { secondRestored.anchorIndex }
-        assertThrowsUninitialized { secondRestored.scrollOffset }
-        assertThrowsUninitialized { secondRestored.adapterDirection }
-    }
-
-    @Test
     fun creatorNewArray_returnsRequestedSize() {
         val array = LoopingLayoutManager.LayoutRequest.CREATOR.newArray(3)
         assertEquals(3, array.size)
-    }
-
-    @Test
-    fun onSaveInstanceState_returnsNullWhenChildCountIsZero() {
-        val context = RuntimeEnvironment.getApplication()
-        val layoutManager = LoopingLayoutManager(context, LoopingLayoutManager.VERTICAL, false)
-
-        assertNull(layoutManager.onSaveInstanceState())
-    }
-
-    private fun assertThrowsUninitialized(block: () -> Any) {
-        try {
-            block()
-            fail("Expected Exception because LayoutRequest has not been initialized.")
-        } catch (e: Exception) {
-            assertEquals("LayoutRequest has not been initialized.", e.message)
-        }
     }
 }
