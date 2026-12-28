@@ -61,10 +61,14 @@ jobs:
         run: ./gradlew spotlessCheck lintDebug --stacktrace
 
   instrumentation-tests:
-    name: Espresso Instrumentation Tests
+    name: Espresso Instrumentation Tests (API ${{ matrix.api-level }})
     needs: build-and-unit-test
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [24, 33]
 
     steps:
       - name: Checkout repository
@@ -88,7 +92,7 @@ jobs:
       - name: Run Espresso instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           profile: pixel_6
           script: ./gradlew connectedAndroidTest
@@ -97,6 +101,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: android-test-reports
+          name: android-test-reports-api-${{ matrix.api-level }}
           path: test/build/reports/androidTests/connected/
           if-no-files-found: ignore
