@@ -14,21 +14,22 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.PositionAssertions.*
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyAbove
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyBelow
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyLeftOf
+import androidx.test.espresso.assertion.PositionAssertions.isCompletelyRightOf
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.rule.ActivityTestRule
-import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
-import com.bekawestberg.loopinglayout.test.androidTest.utils.*
 import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewActions.scrollBy
+import com.bekawestberg.loopinglayout.test.androidTest.utils.RecyclerViewMatcher
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setAdapter
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setLayoutManager
 import com.bekawestberg.loopinglayout.test.androidTest.utils.setRtl
@@ -46,12 +47,12 @@ import org.junit.runner.RunWith
 class FindViewClosestToMiddleTest {
 
     internal var TAG = "FindViewClosestToMiddleTest"
+
     // The width of the item associated with adapter index 0.
-    private val TARGET_SIZE = 100;
+    private val TARGET_SIZE = 100
 
-    private val HORIZ = RecyclerView.HORIZONTAL;
-    private val VERT = RecyclerView.VERTICAL;
-
+    private val HORIZ = RecyclerView.HORIZONTAL
+    private val VERT = RecyclerView.VERTICAL
 
     @get:Rule
     var activityRule = ActivityTestRule(ActivityGeneric::class.java)
@@ -86,7 +87,7 @@ class FindViewClosestToMiddleTest {
         setLayoutManager(HORIZ, false)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -95,12 +96,12 @@ class FindViewClosestToMiddleTest {
         // |- T -- F -- T|-
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Scroll the recycler so the last T is closer to the middle.
-                // -|T -- F -- T -|
-                .perform(scrollBy(x = TARGET_SIZE / 2))
+            // Scroll the recycler so the last T is closer to the middle.
+            // -|T -- F -- T -|
+            .perform(scrollBy(x = TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -110,7 +111,7 @@ class FindViewClosestToMiddleTest {
         setLayoutManager(HORIZ, true)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -119,12 +120,12 @@ class FindViewClosestToMiddleTest {
         // -|T -- F -- T -|
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Scroll the recycler so the last T is closer to the middle.
-                // |- T -- F -- T|-
-                .perform(scrollBy(x = -TARGET_SIZE / 2))
+            // Scroll the recycler so the last T is closer to the middle.
+            // |- T -- F -- T|-
+            .perform(scrollBy(x = -TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -135,7 +136,7 @@ class FindViewClosestToMiddleTest {
         setLayoutManager(HORIZ, false)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -145,12 +146,12 @@ class FindViewClosestToMiddleTest {
         // -|T -- F -- T -|
         setLayoutManager(HORIZ, false)
         onView(withId(R.id.recycler))
-                // Scroll the recycler so the last T is closer to the middle.
-                // |- T -- F -- T|-
-                .perform(scrollBy(x = -TARGET_SIZE / 2))
+            // Scroll the recycler so the last T is closer to the middle.
+            // |- T -- F -- T|-
+            .perform(scrollBy(x = -TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -161,7 +162,7 @@ class FindViewClosestToMiddleTest {
         setLayoutManager(HORIZ, true)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -171,12 +172,12 @@ class FindViewClosestToMiddleTest {
         // |- T -- F -- T|-
         setLayoutManager(HORIZ, true)
         onView(withId(R.id.recycler))
-                // Scroll the recycler so the last T is closer to the middle.
-                // -|T -- F -- T -|
-                .perform(scrollBy(x = TARGET_SIZE / 2))
+            // Scroll the recycler so the last T is closer to the middle.
+            // -|T -- F -- T -|
+            .perform(scrollBy(x = TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -186,7 +187,7 @@ class FindViewClosestToMiddleTest {
         setLayoutManager(VERT, false)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyAbove(withText("F")))
+            .check(isCompletelyAbove(withText("F")))
     }
 
     @Test
@@ -195,12 +196,12 @@ class FindViewClosestToMiddleTest {
         // |- T -- F -- T|-
         setLayoutManager(VERT, false)
         onView(withId(R.id.recycler))
-                // Scroll the recycler so the last T is closer to the middle.
-                // -|T -- F -- T -|
-                .perform(scrollBy(y = TARGET_SIZE / 2))
+            // Scroll the recycler so the last T is closer to the middle.
+            // -|T -- F -- T -|
+            .perform(scrollBy(y = TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyBelow(withText("F")))
+            .check(isCompletelyBelow(withText("F")))
     }
 
     @Test
@@ -210,7 +211,7 @@ class FindViewClosestToMiddleTest {
         setLayoutManager(VERT, true)
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyBelow(withText("F")))
+            .check(isCompletelyBelow(withText("F")))
     }
 
     @Test
@@ -219,12 +220,12 @@ class FindViewClosestToMiddleTest {
         // -|T -- F -- T -|
         setLayoutManager(VERT, true)
         onView(withId(R.id.recycler))
-                // Scroll the recycler so the last T is closer to the middle.
-                // |- T -- F -- T|-
-                .perform(scrollBy(y = -TARGET_SIZE / 2))
+            // Scroll the recycler so the last T is closer to the middle.
+            // |- T -- F -- T|-
+            .perform(scrollBy(y = -TARGET_SIZE / 2))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyAbove(withText("F")))
+            .check(isCompletelyAbove(withText("F")))
     }
 
     private fun setUpAdapter(orientation: Int) {

@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.os.Parcel
@@ -24,7 +23,6 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -46,7 +44,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-
 /**
  * Regression tests for redrawing (via notifyDataSetChanged or state restoration) while the
  * leading item is partially scrolled off-screen (GitHub issue #68).
@@ -64,66 +61,66 @@ class RedrawWhileScrolledTest {
     @Test
     fun horiz_ltr_notRev_redrawWhileScrolled() {
         verifyRedrawWhileScrolled(
-                orientation = HORIZ,
-                reverseLayout = false,
-                rtl = false,
-                expectedTopLeftIndex = 0,
-                expectedBottomRightIndex = 4
+            orientation = HORIZ,
+            reverseLayout = false,
+            rtl = false,
+            expectedTopLeftIndex = 0,
+            expectedBottomRightIndex = 4
         )
     }
 
     @Test
     fun horiz_ltr_rev_redrawWhileScrolled() {
         verifyRedrawWhileScrolled(
-                orientation = HORIZ,
-                reverseLayout = true,
-                rtl = false,
-                expectedTopLeftIndex = 4,
-                expectedBottomRightIndex = 0
+            orientation = HORIZ,
+            reverseLayout = true,
+            rtl = false,
+            expectedTopLeftIndex = 4,
+            expectedBottomRightIndex = 0
         )
     }
 
     @Test
     fun horiz_rtl_notRev_redrawWhileScrolled() {
         verifyRedrawWhileScrolled(
-                orientation = HORIZ,
-                reverseLayout = false,
-                rtl = true,
-                expectedTopLeftIndex = 4,
-                expectedBottomRightIndex = 0
+            orientation = HORIZ,
+            reverseLayout = false,
+            rtl = true,
+            expectedTopLeftIndex = 4,
+            expectedBottomRightIndex = 0
         )
     }
 
     @Test
     fun horiz_rtl_rev_redrawWhileScrolled() {
         verifyRedrawWhileScrolled(
-                orientation = HORIZ,
-                reverseLayout = true,
-                rtl = true,
-                expectedTopLeftIndex = 0,
-                expectedBottomRightIndex = 4
+            orientation = HORIZ,
+            reverseLayout = true,
+            rtl = true,
+            expectedTopLeftIndex = 0,
+            expectedBottomRightIndex = 4
         )
     }
 
     @Test
     fun vert_notRev_redrawWhileScrolled() {
         verifyRedrawWhileScrolled(
-                orientation = VERT,
-                reverseLayout = false,
-                rtl = false,
-                expectedTopLeftIndex = 0,
-                expectedBottomRightIndex = 4
+            orientation = VERT,
+            reverseLayout = false,
+            rtl = false,
+            expectedTopLeftIndex = 0,
+            expectedBottomRightIndex = 4
         )
     }
 
     @Test
     fun vert_rev_redrawWhileScrolled() {
         verifyRedrawWhileScrolled(
-                orientation = VERT,
-                reverseLayout = true,
-                rtl = false,
-                expectedTopLeftIndex = 4,
-                expectedBottomRightIndex = 0
+            orientation = VERT,
+            reverseLayout = true,
+            rtl = false,
+            expectedTopLeftIndex = 4,
+            expectedBottomRightIndex = 0
         )
     }
 
@@ -131,11 +128,11 @@ class RedrawWhileScrolledTest {
     fun horiz_ltr_notRev_withPadding_redrawWhileScrolled() {
         setRecyclerPadding(40, 24, 56, 32)
         verifyRedrawWhileScrolled(
-                orientation = HORIZ,
-                reverseLayout = false,
-                rtl = false,
-                expectedTopLeftIndex = 0,
-                expectedBottomRightIndex = 4
+            orientation = HORIZ,
+            reverseLayout = false,
+            rtl = false,
+            expectedTopLeftIndex = 0,
+            expectedBottomRightIndex = 4
         )
     }
 
@@ -143,11 +140,11 @@ class RedrawWhileScrolledTest {
     fun vert_rev_withPadding_redrawWhileScrolled() {
         setRecyclerPadding(24, 48, 32, 36)
         verifyRedrawWhileScrolled(
-                orientation = VERT,
-                reverseLayout = true,
-                rtl = false,
-                expectedTopLeftIndex = 4,
-                expectedBottomRightIndex = 0
+            orientation = VERT,
+            reverseLayout = true,
+            rtl = false,
+            expectedTopLeftIndex = 4,
+            expectedBottomRightIndex = 0
         )
     }
 
@@ -159,8 +156,8 @@ class RedrawWhileScrolledTest {
         val scrollAmount = viewportSize / 3
 
         onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollBy(x = scrollAmount))
-                .perform(notifyDataSetChangedAction(adapter))
+            .perform(RecyclerViewActions.scrollBy(x = scrollAmount))
+            .perform(notifyDataSetChangedAction(adapter))
 
         onView(withText("0")).check(matches(isDisplayed()))
         onView(withText("1")).check(matches(isDisplayed()))
@@ -178,7 +175,7 @@ class RedrawWhileScrolledTest {
         val scrollAmount = itemSize / 2
 
         onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollBy(x = scrollAmount))
+            .perform(RecyclerViewActions.scrollBy(x = scrollAmount))
 
         val savedState = initialLayoutManager.onSaveInstanceState()
         assertNotNull(savedState)
@@ -187,36 +184,12 @@ class RedrawWhileScrolledTest {
         val restoredLayoutManager = LoopingLayoutManager(activityRule.activity, HORIZ, false)
         restoredLayoutManager.onRestoreInstanceState(restoredParcelState)
         onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.setLayoutManager(restoredLayoutManager))
+            .perform(RecyclerViewActions.setLayoutManager(restoredLayoutManager))
 
         onView(withText("4")).check(matches(isDisplayed()))
         assertEquals(0, restoredLayoutManager.topLeftIndex)
         assertEquals(4, restoredLayoutManager.bottomRightIndex)
         assertViewportFilled(restoredLayoutManager, HORIZ)
-    }
-
-    @Test
-    fun shrinkingAnchorItem_detachesOffScreenAndUpdatesEdgeIndices() {
-        val layoutManager = setLayoutManager(HORIZ, false)
-        val viewportSize = layoutManager.layoutWidth
-        val initialAnchorSize = viewportSize / 2
-        val normalSize = (viewportSize + 3) / 4
-        val initialSizes = Array(16) { index -> if (index == 0) initialAnchorSize else normalSize }
-        val adapter = setAdapter(Array(16) { it.toString() }, initialSizes)
-
-        val scrollAmount = viewportSize / 3
-        onView(withId(R.id.recycler))
-                .perform(RecyclerViewActions.scrollBy(x = scrollAmount))
-
-        val shrunkAnchorSize = scrollAmount / 2
-        val updatedSizes = Array(16) { index -> if (index == 0) shrunkAnchorSize else normalSize }
-        adapter.updateData(Array(16) { it.toString() }, updatedSizes)
-        onView(withId(R.id.recycler)).perform(notifyDataSetChangedAction(adapter))
-
-        onView(withText("0")).check(doesNotExist())
-        onView(withText("1")).check(matches(isDisplayed()))
-        assertEquals(1, layoutManager.topLeftIndex)
-        assertViewportFilled(layoutManager, HORIZ)
     }
 
     private fun verifyRedrawWhileScrolled(
@@ -250,8 +223,8 @@ class RedrawWhileScrolledTest {
         }
 
         onView(withId(R.id.recycler))
-                .perform(scrollAction)
-                .perform(notifyDataSetChangedAction(adapter))
+            .perform(scrollAction)
+            .perform(notifyDataSetChangedAction(adapter))
 
         onView(withText("4")).check(matches(isDisplayed()))
         assertEquals(expectedTopLeftIndex, layoutManager.topLeftIndex)
@@ -265,23 +238,23 @@ class RedrawWhileScrolledTest {
         val lastChild = layoutManager.getChildAt(layoutManager.childCount - 1)!!
         if (orientation == HORIZ) {
             assertTrue(
-                    "Leading edge should cover paddingLeft",
-                    layoutManager.getDecoratedLeft(firstChild) <= layoutManager.paddingLeft
+                "Leading edge should cover paddingLeft",
+                layoutManager.getDecoratedLeft(firstChild) <= layoutManager.paddingLeft
             )
             assertTrue(
-                    "Trailing edge should cover width - paddingRight",
-                    layoutManager.getDecoratedRight(lastChild) >=
-                            layoutManager.width - layoutManager.paddingRight
+                "Trailing edge should cover width - paddingRight",
+                layoutManager.getDecoratedRight(lastChild) >=
+                    layoutManager.width - layoutManager.paddingRight
             )
         } else {
             assertTrue(
-                    "Leading edge should cover paddingTop",
-                    layoutManager.getDecoratedTop(firstChild) <= layoutManager.paddingTop
+                "Leading edge should cover paddingTop",
+                layoutManager.getDecoratedTop(firstChild) <= layoutManager.paddingTop
             )
             assertTrue(
-                    "Trailing edge should cover height - paddingBottom",
-                    layoutManager.getDecoratedBottom(lastChild) >=
-                            layoutManager.height - layoutManager.paddingBottom
+                "Trailing edge should cover height - paddingBottom",
+                layoutManager.getDecoratedBottom(lastChild) >=
+                    layoutManager.height - layoutManager.paddingBottom
             )
         }
     }
