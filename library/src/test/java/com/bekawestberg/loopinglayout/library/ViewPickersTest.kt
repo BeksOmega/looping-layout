@@ -22,13 +22,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * Unit tests for the functions in `ViewPickers.kt` and [LoopingLayoutManager.findViewByPosition].
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
 class ViewPickersTest {
 
     @Test
