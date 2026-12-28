@@ -520,6 +520,44 @@ class LoopingLayoutManagerTest {
     }
 
     @Test
+    fun relayout_resizedSmallerAnchorItem_clampsOffsetAndKeepsIndicesSynced() {
+        val harness = createHarness(
+            itemCount = 10,
+            orientation = LoopingLayoutManager.VERTICAL,
+            viewportWidth = 400,
+            viewportHeight = 400,
+            itemSize = 200
+        )
+        val lm = harness.layoutManager
+
+        // Scroll to item 2 with 150px hidden at the top edge.
+        harness.scrollBy(200 * 2 + 150)
+        assertEquals(2, lm.topLeftIndex)
+        assertEquals(-150, lm.getDecoratedTop(lm.getChildAt(0)!!))
+
+        // Shrink items to 100px (smaller than the 150px scrollOffset) and re-layout.
+        harness.adapter.itemSize = 100
+        harness.adapter.notifyDataSetChanged()
+        harness.layout()
+
+        // Item 2 should remain visible (offset clamped to 99px, leaving 1px visible) and stay
+        // synced with topLeftIndex across subsequent re-layouts and scrolls.
+        assertEquals(2, lm.topLeftIndex)
+        val firstChild = lm.getChildAt(0)!!
+        assertEquals(2, lm.getPosition(firstChild))
+        assertEquals(-99, lm.getDecoratedTop(firstChild))
+        assertEquals(1, lm.getDecoratedBottom(firstChild))
+        assertTrue(lm.getDecoratedBottom(lm.getChildAt(lm.childCount - 1)!!) >= 400)
+
+        // A second re-layout should preserve the clamped offset and index without drifting.
+        harness.adapter.notifyDataSetChanged()
+        harness.layout()
+        assertEquals(2, lm.topLeftIndex)
+        assertEquals(2, lm.getPosition(lm.getChildAt(0)!!))
+        assertEquals(-99, lm.getDecoratedTop(lm.getChildAt(0)!!))
+    }
+
+    @Test
     fun padding_isRespectedForLayoutDimensionsAndChildEdges() {
         val harness = createHarness(
             itemCount = 10,

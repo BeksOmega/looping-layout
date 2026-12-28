@@ -174,6 +174,41 @@ class RelayoutPreserveScrollTest {
         assertTrue(afterRepopulate.viewportFilled)
     }
 
+    @Test
+    fun resizedSmallerAnchorItem_clampsOffsetAndKeepsIndicesSynced() {
+        val adapter = setAdapter(Array(16) { it.toString() }, Array(16) { 250 })
+        val layoutManager = setLayoutManager(VERT, false)
+
+        onView(withId(R.id.recycler))
+            .perform(RecyclerViewActions.scrollBy(y = 250 * 2 + 150))
+
+        val beforeResize = captureAnchorSnapshot(layoutManager)
+        assertEquals(2, beforeResize.anchorIndex)
+        assertEquals(150, beforeResize.anchorOffset)
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val sizes = Array(16) { if (it == 2) 100 else 250 }
+            adapter.updateData(Array(16) { it.toString() }, sizes)
+            adapter.notifyItemChanged(2)
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+        val afterResize = captureAnchorSnapshot(layoutManager)
+        assertEquals(2, afterResize.anchorIndex)
+        assertEquals(2, afterResize.anchorViewPosition)
+        assertEquals(99, afterResize.anchorOffset)
+        assertTrue(afterResize.viewportFilled)
+
+        // A subsequent re-layout should remain synced with the visible anchor view.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            adapter.notifyDataSetChanged()
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+        val afterSecondRelayout = captureAnchorSnapshot(layoutManager)
+        assertSnapshotMatches("subsequent relayout after resize", afterResize, afterSecondRelayout)
+    }
+
     private fun assertManualScrollPreservesOffset(
         orientation: Int,
         rtl: Boolean,
@@ -262,6 +297,7 @@ class RelayoutPreserveScrollTest {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         val before = captureAnchorSnapshot(layoutManager)
+        assertTrue("Expected non-zero scroll offset after smooth scroll", before.anchorOffset > 0)
         assertTrue("Expected viewport to be filled after smooth scroll", before.viewportFilled)
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {

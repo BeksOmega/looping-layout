@@ -27,7 +27,7 @@ import androidx.test.core.app.ApplicationProvider
 
 internal class FixedSizeAdapter(
     var count: Int,
-    private val itemSize: Int,
+    var itemSize: Int,
     private val orientation: Int
 ) : RecyclerView.Adapter<FixedSizeAdapter.SimpleViewHolder>() {
 
@@ -45,6 +45,13 @@ internal class FixedSizeAdapter(
     }
 
     override fun onBindViewHolder(holder: SimpleViewHolder, position: Int) {
+        val lp = holder.textView.layoutParams
+        if (orientation == LoopingLayoutManager.HORIZONTAL) {
+            lp.width = itemSize
+        } else {
+            lp.height = itemSize
+        }
+        holder.textView.layoutParams = lp
         holder.textView.text = position.toString()
     }
 

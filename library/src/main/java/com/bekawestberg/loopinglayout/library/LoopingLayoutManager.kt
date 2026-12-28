@@ -213,7 +213,6 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
             return
         }
 
-        scrapNonVisibleViews(recycler)
         layoutRequest.initialize(this, state)
 
         detachAndScrapAttachedViews(recycler)
@@ -225,19 +224,24 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
         val movementDir = getMovementDirectionFromAdapterDirection(-layoutRequest.adapterDirection)
         var prevItem: ListItem? = null
         val clampedAnchorIndex = layoutRequest.anchorIndex.coerceIn(0, state.itemCount - 1)
-        val scrollOffset = if (clampedAnchorIndex == layoutRequest.anchorIndex) {
+        val requestedScrollOffset = if (clampedAnchorIndex == layoutRequest.anchorIndex) {
             layoutRequest.scrollOffset
         } else {
             0
         }
-        var sizeFilled = -scrollOffset
+        var sizeFilled = 0
         var index = clampedAnchorIndex
         while (sizeFilled < size) {
             val view = createViewForIndex(index, movementDir, recycler)
             val item = getItemForView(movementDir, view)
             var layoutRect = getNonScrollingEdges(view)
-            layoutRect = prevItem?.getPositionOfItemFollowingSelf(item, layoutRect)
-                ?: item.getPositionOfSelfAsFirst(layoutRect, scrollOffset)
+            layoutRect = if (prevItem == null) {
+                val scrollOffset = requestedScrollOffset.coerceIn(0, (item.size - 1).coerceAtLeast(0))
+                sizeFilled = -scrollOffset
+                item.getPositionOfSelfAsFirst(layoutRect, scrollOffset)
+            } else {
+                prevItem.getPositionOfItemFollowingSelf(item, layoutRect)
+            }
             layoutDecorated(
                 view,
                 layoutRect.left,
@@ -263,9 +267,8 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
 
     public override fun onLayoutCompleted(state: RecyclerView.State?) {
         super.onLayoutCompleted(state)
-        if (didLayoutChildren || state?.itemCount == 0) {
+        if (didLayoutChildren) {
             layoutRequest.finishProcessing()
-            didLayoutChildren = false
         }
     }
 
