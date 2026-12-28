@@ -14,19 +14,18 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.library
-
 
 /**
  * Returns the value of the Int plus the given [amount], but "loops" the value to keep it between
  * the [count] and zero.
  */
 internal fun Int.loop(amount: Int, count: Int): Int {
-    var newVal = this + amount;
-    newVal %= count;
-    if (newVal < 0)
+    var newVal = this + amount
+    newVal %= count
+    if (newVal < 0) {
         newVal += count
+    }
     return newVal
 }
 

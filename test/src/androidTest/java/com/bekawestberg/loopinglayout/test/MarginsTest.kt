@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.graphics.Rect
@@ -136,9 +135,9 @@ class MarginsTest {
         val targetMargins = Rect(0, 0, 100, 0)
         val fillerSize = calculateAsymmetricFillerSize(HORIZ, targetSize, targetMargins)
         setAdapter(
-                arrayOf("T", "F"),
-                arrayOf(targetSize, fillerSize),
-                arrayOf(targetMargins, Rect())
+            arrayOf("T", "F"),
+            arrayOf(targetSize, fillerSize),
+            arrayOf(targetMargins, Rect())
         )
         setLayoutManager(HORIZ, false)
 
@@ -147,7 +146,7 @@ class MarginsTest {
         onView(withId(R.id.recycler)).perform(scrollBy(x = 80))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyLeftOf(withText("F")))
+            .check(isCompletelyLeftOf(withText("F")))
     }
 
     @Test
@@ -157,16 +156,16 @@ class MarginsTest {
         val targetMargins = Rect(100, 0, 0, 0)
         val fillerSize = calculateAsymmetricFillerSize(HORIZ, targetSize, targetMargins)
         setAdapter(
-                arrayOf("T", "F"),
-                arrayOf(targetSize, fillerSize),
-                arrayOf(targetMargins, Rect())
+            arrayOf("T", "F"),
+            arrayOf(targetSize, fillerSize),
+            arrayOf(targetMargins, Rect())
         )
         setLayoutManager(HORIZ, false)
 
         onView(withId(R.id.recycler)).perform(scrollBy(x = -80))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyRightOf(withText("F")))
+            .check(isCompletelyRightOf(withText("F")))
     }
 
     @Test
@@ -175,16 +174,16 @@ class MarginsTest {
         val targetMargins = Rect(0, 0, 0, 100)
         val fillerSize = calculateAsymmetricFillerSize(VERT, targetSize, targetMargins)
         setAdapter(
-                arrayOf("T", "F"),
-                arrayOf(targetSize, fillerSize),
-                arrayOf(targetMargins, Rect())
+            arrayOf("T", "F"),
+            arrayOf(targetSize, fillerSize),
+            arrayOf(targetMargins, Rect())
         )
         setLayoutManager(VERT, false)
 
         onView(withId(R.id.recycler)).perform(scrollBy(y = 80))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyAbove(withText("F")))
+            .check(isCompletelyAbove(withText("F")))
     }
 
     @Test
@@ -193,32 +192,32 @@ class MarginsTest {
         val targetMargins = Rect(0, 100, 0, 0)
         val fillerSize = calculateAsymmetricFillerSize(VERT, targetSize, targetMargins)
         setAdapter(
-                arrayOf("T", "F"),
-                arrayOf(targetSize, fillerSize),
-                arrayOf(targetMargins, Rect())
+            arrayOf("T", "F"),
+            arrayOf(targetSize, fillerSize),
+            arrayOf(targetMargins, Rect())
         )
         setLayoutManager(VERT, true)
 
         onView(withId(R.id.recycler)).perform(scrollBy(y = -80))
 
         onView(RecyclerViewMatcher(R.id.recycler).atAdapterPosViaManager(0))
-                .check(isCompletelyBelow(withText("F")))
+            .check(isCompletelyBelow(withText("F")))
     }
 
     // endregion
 
     private fun setUpAdapter(margins: Rect) {
         setAdapter(
-                Array(ITEM_COUNT) { i -> i.toString() },
-                Array(ITEM_COUNT) { ITEM_SIZE },
-                Array(ITEM_COUNT) { Rect(margins) }
+            Array(ITEM_COUNT) { i -> i.toString() },
+            Array(ITEM_COUNT) { ITEM_SIZE },
+            Array(ITEM_COUNT) { Rect(margins) }
         )
     }
 
     private fun calculateAsymmetricFillerSize(
-            orientation: Int,
-            targetSize: Int,
-            targetMargins: Rect
+        orientation: Int,
+        targetSize: Int,
+        targetMargins: Rect
     ): Int {
         val activity = activityRule.activity
         val linearLayout = activity.findViewById<LinearLayout>(R.id.main_activity)
@@ -232,9 +231,9 @@ class MarginsTest {
     }
 
     private fun assertInitialAndScrolledSpacing(
-            orientation: Int,
-            startsAtEnd: Boolean,
-            margins: Rect
+        orientation: Int,
+        startsAtEnd: Boolean,
+        margins: Rect
     ) {
         val recycler = activityRule.activity.findViewById<RecyclerView>(R.id.recycler)
         val layoutManager = recycler.layoutManager as LoopingLayoutManager
@@ -245,28 +244,28 @@ class MarginsTest {
             if (startsAtEnd) {
                 val anchorChild = recycler.getChildAt(recycler.childCount - 1)
                 assertEquals(
-                        recycler.width - recycler.paddingRight - margins.right,
-                        layoutManager.getDecoratedRight(anchorChild)
+                    recycler.width - recycler.paddingRight - margins.right,
+                    layoutManager.getDecoratedRight(anchorChild)
                 )
             } else {
                 val anchorChild = recycler.getChildAt(0)
                 assertEquals(
-                        recycler.paddingLeft + margins.left,
-                        layoutManager.getDecoratedLeft(anchorChild)
+                    recycler.paddingLeft + margins.left,
+                    layoutManager.getDecoratedLeft(anchorChild)
                 )
             }
         } else {
             if (startsAtEnd) {
                 val anchorChild = recycler.getChildAt(recycler.childCount - 1)
                 assertEquals(
-                        recycler.height - recycler.paddingBottom - margins.bottom,
-                        layoutManager.getDecoratedBottom(anchorChild)
+                    recycler.height - recycler.paddingBottom - margins.bottom,
+                    layoutManager.getDecoratedBottom(anchorChild)
                 )
             } else {
                 val anchorChild = recycler.getChildAt(0)
                 assertEquals(
-                        recycler.paddingTop + margins.top,
-                        layoutManager.getDecoratedTop(anchorChild)
+                    recycler.paddingTop + margins.top,
+                    layoutManager.getDecoratedTop(anchorChild)
                 )
             }
         }
@@ -305,6 +304,8 @@ class MarginsTest {
                 assertTrue(layoutManager.getDecoratedRight(child) + lp.rightMargin > recycler.paddingLeft)
                 assertTrue(layoutManager.getDecoratedLeft(child) - lp.leftMargin < recycler.width - recycler.paddingRight)
             } else {
+                // Cross-axis left margin inset.
+                assertEquals(recycler.paddingLeft + lp.leftMargin, layoutManager.getDecoratedLeft(child))
                 // Every retained child must be visible with margin-inclusive bounds.
                 assertTrue(layoutManager.getDecoratedBottom(child) + lp.bottomMargin > recycler.paddingTop)
                 assertTrue(layoutManager.getDecoratedTop(child) - lp.topMargin < recycler.height - recycler.paddingBottom)

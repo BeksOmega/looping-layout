@@ -1,26 +1,37 @@
 apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
 
 android {
-    compileSdkVersion 33
+    compileSdk 36
     defaultConfig {
         applicationId "com.example.bekawestberg.projectcontinuity"
-        minSdkVersion 21
-        targetSdkVersion 33
+        minSdk 21
+        targetSdk 33
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            pseudoLocalesEnabled true
+            pseudoLocalesEnabled = true
         }
     }
-    namespace 'com.bekawestberg.loopinglayout.test'
+    namespace = 'com.bekawestberg.loopinglayout.test'
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        disable 'GradleDependency', 'OldTargetApi'
+        explainIssues = true
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 dependencies {

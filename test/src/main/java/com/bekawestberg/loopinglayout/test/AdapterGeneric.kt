@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.graphics.Color
@@ -25,29 +24,33 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-class AdapterGeneric (
-        private var mDataset: Array<String>,
-        private var mSizes: Array<Int>? = null,
-        private var mMargins: Array<Rect>? = null
-): RecyclerView.Adapter<AdapterGeneric.MyViewHolder>() {
+class AdapterGeneric(
+    private var mDataset: Array<String>,
+    private var mSizes: Array<Int>? = null,
+    private var mMargins: Array<Rect>? = null
+) : RecyclerView.Adapter<AdapterGeneric.MyViewHolder>() {
 
     // Provide a reference to the views for each data item
     // Complex data items may need more than one view per item, and
     // you provide access to all the views for a data item in a view holder
-    class MyViewHolder(// each data item is just a string in this case
-            var textView: TextView) : RecyclerView.ViewHolder(textView)
+    class MyViewHolder( // each data item is just a string in this case
+        var textView: TextView
+    ) : RecyclerView.ViewHolder(textView)
 
     // Create new views (invoked by the layout manager)
-    override fun onCreateViewHolder(parent: ViewGroup,
-                                    viewType: Int): MyViewHolder {
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): MyViewHolder {
         // create a new view
         val v = LayoutInflater.from(parent.context)
-                .inflate(R.layout.text_view_generic, parent, false) as TextView
+            .inflate(R.layout.text_view_generic, parent, false) as TextView
         // (int)(Math.random() * 255)
         val color = Color.rgb(
-                (Math.random() * 200).toInt() + 55,
-                (Math.random() * 200).toInt() + 55,
-                (Math.random() * 200).toInt() + 55)
+            (Math.random() * 200).toInt() + 55,
+            (Math.random() * 200).toInt() + 55,
+            (Math.random() * 200).toInt() + 55
+        )
         v.setBackgroundColor(color)
 
         return MyViewHolder(v)
