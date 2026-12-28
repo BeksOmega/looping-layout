@@ -26,9 +26,34 @@ afterEvaluate {
                 artifactId = PUBLISH_ARTIFACT_ID
                 version = PUBLISH_VERSION
 
-                // Two artifacts, the `aar` (or `jar`) and the sources
+                // Publish the release component (AAR, sources JAR, Javadoc JAR).
+                // When prebuiltArtifactsDir is provided (e.g., in CI's publish job), replace the
+                // publication artifacts with the exact downloaded, checksummed, and attested files
+                // while retaining the component's POM dependencies.
                 if (project.plugins.findPlugin("com.android.library")) {
                     from components.release
+                    if (project.hasProperty('prebuiltArtifactsDir')) {
+                        def prebuiltDir = rootProject.file(project.property('prebuiltArtifactsDir'))
+                        setArtifacts([
+                                [
+                                        source   : new File(prebuiltDir, "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar"),
+                                        extension: 'aar',
+                                ],
+                                [
+                                        source    : new File(prebuiltDir, "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar"),
+                                        classifier: 'sources',
+                                        extension : 'jar',
+                                ],
+                                [
+                                        source    : new File(prebuiltDir, "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar"),
+                                        classifier: 'javadoc',
+                                        extension : 'jar',
+                                ],
+                        ])
+                        tasks.withType(GenerateModuleMetadata).configureEach {
+                            enabled = false
+                        }
+                    }
                 } else {
                     from components.java
                     artifact tasks.named('androidSourcesJar')
@@ -60,6 +85,12 @@ afterEvaluate {
                         url = 'https://github.com/BeksOmega/looping-layout/tree/master'
                     }
                 }
+            }
+        }
+        repositories {
+            maven {
+                name = 'staging'
+                url = layout.buildDirectory.dir('staging-repo')
             }
         }
     }
