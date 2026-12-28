@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.library
 
 import android.view.View
@@ -25,8 +24,8 @@ import kotlin.math.abs
  * @return A view with the given adapter index.
  */
 public fun defaultPicker(
-        targetAdapterIndex: Int,
-        layoutManager: LoopingLayoutManager
+    targetAdapterIndex: Int,
+    layoutManager: LoopingLayoutManager
 ): View? {
     return childClosestToMiddle(targetAdapterIndex, layoutManager)
 }
@@ -39,15 +38,16 @@ public fun defaultPicker(
  * against. For example: In a RTL horizontal layout, the anchor edge would be the right edge.
  */
 public fun childClosestToAnchorEdge(
-        targetAdapterIndex: Int,
-        layoutManager: LoopingLayoutManager
+    targetAdapterIndex: Int,
+    layoutManager: LoopingLayoutManager
 ): View? {
     val movementDir = layoutManager.convertAdapterDirToMovementDir(
-            LoopingLayoutManager.TOWARDS_HIGHER_INDICES)
+        LoopingLayoutManager.TOWARDS_HIGHER_INDICES
+    )
     val range = if (movementDir == LoopingLayoutManager.TOWARDS_HIGHER_INDICES) {
         0 until layoutManager.childCount
     } else {
-        layoutManager.childCount-1 downTo 0
+        layoutManager.childCount - 1 downTo 0
     }
 
     for (i in range) {
@@ -64,8 +64,8 @@ public fun childClosestToAnchorEdge(
  * given index, this returns the view whose middle is closest to the middle of the layout.
  */
 public fun childClosestToMiddle(
-        targetAdapterIndex: Int,
-        layoutManager: LoopingLayoutManager
+    targetAdapterIndex: Int,
+    layoutManager: LoopingLayoutManager
 ): View? {
     var minDistance = Int.MAX_VALUE
     var closestView: View? = null
@@ -81,10 +81,10 @@ public fun childClosestToMiddle(
         }
         val childMiddle = if (layoutManager.orientation == LoopingLayoutManager.HORIZONTAL) {
             layoutManager.getDecoratedLeft(view) +
-                    (layoutManager.getDecoratedMeasuredWidth(view) / 2)
+                (layoutManager.getDecoratedMeasuredWidth(view) / 2)
         } else {
             layoutManager.getDecoratedTop(view) +
-                    (layoutManager.getDecoratedMeasuredHeight(view) / 2)
+                (layoutManager.getDecoratedMeasuredHeight(view) / 2)
         }
         val distance = abs(childMiddle - layoutMiddle)
         if (distance < minDistance) {

@@ -1,6 +1,14 @@
 apply plugin: 'maven-publish'
 apply plugin: 'signing'
 
+if (!project.plugins.findPlugin("com.android.library")) {
+    tasks.register('androidSourcesJar', Jar) {
+        archiveClassifier.set('sources')
+        from sourceSets.main.java.srcDirs
+        from sourceSets.main.kotlin.srcDirs
+    }
+}
+
 group = PUBLISH_GROUP_ID
 version = PUBLISH_VERSION
 
@@ -18,6 +26,7 @@ afterEvaluate {
                     from components.release
                 } else {
                     from components.java
+                    artifact tasks.named('androidSourcesJar')
                 }
 
                 // Meta data
@@ -43,7 +52,7 @@ afterEvaluate {
                     scm {
                         connection = 'scm:git:github.com/BeksOmega/looping-layout.git'
                         developerConnection = 'scm:git:ssh://github.com/BeksOmega/looping-layout.git'
-                        url = 'https://github.com/BeksOmega/looping-layout/tree/master'
+                        url = 'https://github.com/getstream/stream-chat-android/tree/master'
                     }
                 }
             }
@@ -52,10 +61,12 @@ afterEvaluate {
 }
 
 signing {
-    useInMemoryPgpKeys(
-            rootProject.ext["signing.keyId"],
-            rootProject.ext["signing.key"],
-            rootProject.ext["signing.password"],
-    )
+    def signingKeyId = rootProject.ext["signing.keyId"]?.toString()
+    def signingKey = rootProject.ext["signing.key"]?.toString()
+    def signingPassword = rootProject.ext["signing.password"]?.toString()
+    required = { signingKey != null && !signingKey.trim().isEmpty() }
+    if (signingKey != null && !signingKey.trim().isEmpty()) {
+        useInMemoryPgpKeys(signingKeyId, signingKey, signingPassword)
+    }
     sign publishing.publications
 }

@@ -13,10 +13,10 @@ public class LoopingSnapHelper : LinearSnapHelper() {
      * animation logic.
      */
     public override fun findTargetSnapPosition(
-            layoutManager: RecyclerView.LayoutManager?,
-            velocityX: Int,
-            velocityY: Int
+        layoutManager: RecyclerView.LayoutManager?,
+        velocityX: Int,
+        velocityY: Int
     ): Int {
-        return RecyclerView.NO_POSITION;
+        return RecyclerView.NO_POSITION
     }
 }

@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.os.Bundle
@@ -22,16 +21,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
-import com.bekawestberg.loopinglayout.library.LoopingSnapHelper
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class ActivityVertical : AppCompatActivity() {
     private lateinit var mRecyclerView: RecyclerView
     private var mAdapter: AdapterGeneric = AdapterGeneric(
-            Array(16) { i -> i.toString()},
-            Array(16) { i -> 250})
+        Array(16) { i -> i.toString() },
+        Array(16) { i -> 250 }
+    )
     private var mLayoutManager: RecyclerView.LayoutManager =
-            LoopingLayoutManager(this, RecyclerView.VERTICAL, false)
+        LoopingLayoutManager(this, RecyclerView.VERTICAL, false)
     private var snapHelper: SnapHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,9 +38,12 @@ class ActivityVertical : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         mRecyclerView = findViewById(R.id.recycler)
 
+        // use this setting to improve performance if you know that changes
+        // in content do not change the layout size of the RecyclerView
+        mRecyclerView.setHasFixedSize(true)
         mRecyclerView.layoutManager = mLayoutManager
         mRecyclerView.adapter = mAdapter
-        //mLayoutManager.smoothScrollDirectionDecider = ::addViewsAtOptAnchorEdge
+        // mLayoutManager.smoothScrollDirectionDecider = ::addViewsAtOptAnchorEdge
 
         snapHelper?.attachToRecyclerView(mRecyclerView)
 

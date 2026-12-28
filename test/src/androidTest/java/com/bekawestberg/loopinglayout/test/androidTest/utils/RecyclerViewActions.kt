@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test.androidTest.utils
 
 import android.view.View
@@ -49,10 +48,10 @@ object RecyclerViewActions {
                 recyclerView.layoutManager = mManager
             } catch (e: Exception) {
                 throw PerformException.Builder()
-                        .withActionDescription(this.description)
-                        .withViewDescription(HumanReadables.describe(view))
-                        .withCause(e)
-                        .build()
+                    .withActionDescription(this.description)
+                    .withViewDescription(HumanReadables.describe(view))
+                    .withCause(e)
+                    .build()
             }
 
             uiController.loopMainThreadUntilIdle()
@@ -64,11 +63,11 @@ object RecyclerViewActions {
     }
 
     class AdapterAction(
-            private var mAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder>
+        private var mAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder>
     ) : ViewAction {
 
         override fun getConstraints(): Matcher<View> {
-           return isAssignableFrom(RecyclerView::class.java)
+            return isAssignableFrom(RecyclerView::class.java)
         }
 
         override fun getDescription(): String {
@@ -81,10 +80,10 @@ object RecyclerViewActions {
                 recyclerView.adapter = mAdapter
             } catch (e: java.lang.Exception) {
                 throw PerformException.Builder()
-                        .withActionDescription(this.description)
-                        .withViewDescription(HumanReadables.describe(view))
-                        .withCause(e)
-                        .build()
+                    .withActionDescription(this.description)
+                    .withViewDescription(HumanReadables.describe(view))
+                    .withCause(e)
+                    .build()
             }
 
             uiController.loopMainThreadUntilIdle()
@@ -111,24 +110,24 @@ object RecyclerViewActions {
                 recyclerView.scrollBy(x, y)
             } catch (e: java.lang.Exception) {
                 throw PerformException.Builder()
-                        .withActionDescription(this.description)
-                        .withViewDescription(HumanReadables.describe(view))
-                        .withCause(e)
-                        .build()
+                    .withActionDescription(this.description)
+                    .withViewDescription(HumanReadables.describe(view))
+                    .withCause(e)
+                    .build()
             }
         }
     }
 
     fun scrollToPositionViaManager(
-            position: Int,
-            strategy: (Int, LoopingLayoutManager, Int) -> Int = ::defaultDecider
+        position: Int,
+        strategy: (Int, LoopingLayoutManager, Int) -> Int = ::defaultDecider
     ): ViewAction {
         return ScrollToPositionViaManagerAction(position, strategy)
     }
 
     class ScrollToPositionViaManagerAction(
-            val position: Int,
-            val strategy: (Int, LoopingLayoutManager, Int) -> Int
+        val position: Int,
+        val strategy: (Int, LoopingLayoutManager, Int) -> Int
     ) : ViewAction {
 
         override fun getConstraints(): Matcher<View> {
@@ -142,7 +141,7 @@ object RecyclerViewActions {
         override fun perform(uiController: UiController, view: View) {
             val recyclerView = view as RecyclerView
             (recyclerView.layoutManager as LoopingLayoutManager)
-                    .scrollToPosition(position, strategy)
+                .scrollToPosition(position, strategy)
             uiController.loopMainThreadUntilIdle()
         }
     }

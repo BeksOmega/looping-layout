@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.os.Bundle
@@ -25,15 +24,19 @@ import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
 class ActivityGeneric : AppCompatActivity() {
     private lateinit var mRecyclerView: RecyclerView
     private var mAdapter: AdapterGeneric = AdapterGeneric(
-            arrayOf("0", "1", "2", "3", "4", "5", "6"/**/))
+        arrayOf("0", "1", "2", "3", "4", "5", "6")
+    )
     private var mLayoutManager =
-            LoopingLayoutManager(this, LoopingLayoutManager.HORIZONTAL, false)
+        LoopingLayoutManager(this, LoopingLayoutManager.HORIZONTAL, false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         mRecyclerView = findViewById(R.id.recycler)
 
+        // use this setting to improve performance if you know that changes
+        // in content do not change the layout size of the RecyclerView
+        mRecyclerView.setHasFixedSize(true)
         mRecyclerView.layoutManager = mLayoutManager
         mRecyclerView.adapter = mAdapter
     }

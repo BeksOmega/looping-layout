@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.bekawestberg.loopinglayout.test
 
 import android.os.Bundle
@@ -22,16 +21,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import com.bekawestberg.loopinglayout.library.LoopingLayoutManager
-import com.bekawestberg.loopinglayout.library.LoopingSnapHelper
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class ActivityHorizontal : AppCompatActivity() {
     private lateinit var mRecyclerView: RecyclerView
     private var mAdapter: AdapterGeneric = AdapterGeneric(
-            Array(16) { i -> i.toString()},
-            Array(16) { i -> 250})
+        Array(16) { i -> i.toString() },
+        Array(16) { i -> 250 }
+    )
     private var mLayoutManager =
-            LoopingLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        LoopingLayoutManager(this, RecyclerView.HORIZONTAL, false)
     private var snapHelper: SnapHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +38,9 @@ class ActivityHorizontal : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         mRecyclerView = findViewById(R.id.recycler)
 
+        // use this setting to improve performance if you know that changes
+        // in content do not change the layout size of the RecyclerView
+        mRecyclerView.setHasFixedSize(true)
         mRecyclerView.layoutManager = mLayoutManager
         mRecyclerView.adapter = mAdapter
         /*mLayoutManager.smoothScrollDirectionDecider = ::addViewsAtOptAnchorEdge*/
@@ -47,7 +49,7 @@ class ActivityHorizontal : AppCompatActivity() {
 
         val button = findViewById<FloatingActionButton>(R.id.fab)
         button.setOnClickListener {
-            mAdapter.updateData(Array(10) { i -> i.toString()}, Array(10) { i -> 250 })
+            mAdapter.updateData(Array(10) { i -> i.toString() }, Array(10) { i -> 250 })
             mAdapter.notifyDataSetChanged()
         }
     }
