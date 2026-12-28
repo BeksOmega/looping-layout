@@ -26,7 +26,6 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
-import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.OrientationHelper
@@ -1190,8 +1189,7 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
     /**
      * Holds the data necessary to re-layout the recycler.
      */
-    @VisibleForTesting
-    internal class LayoutRequest() : Parcelable {
+    private class LayoutRequest() : Parcelable {
         /**
          * The target adapter index we want to layout at the edge associated with the adapterDirection
          */

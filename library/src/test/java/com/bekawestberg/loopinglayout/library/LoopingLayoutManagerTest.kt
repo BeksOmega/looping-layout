@@ -18,6 +18,8 @@ package com.bekawestberg.loopinglayout.library
 
 import android.content.Context
 import android.graphics.PointF
+import android.os.Parcel
+import android.os.Parcelable
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -411,6 +413,51 @@ class LoopingLayoutManagerTest {
 
         assertEquals(1, restored.layoutManager.topLeftIndex)
         assertEquals(-50, restored.layoutManager.getDecoratedTop(restored.layoutManager.findViewByPosition(1)!!))
+    }
+
+    @Test
+    fun saveAndRestoreInstanceState_repeatedParcelRoundTrip_preservesPosition() {
+        val harness = createHarness(
+            itemCount = 10,
+            orientation = LoopingLayoutManager.VERTICAL,
+            viewportHeight = 400,
+            itemSize = 100
+        )
+        // Scroll 150px -> item 1 is at top with 50px hidden (top = -50).
+        harness.scrollBy(150)
+        val savedState = harness.layoutManager.onSaveInstanceState()
+        assertNotNull(savedState)
+
+        // Round-trip twice before any layout pass runs (regression test for issue #67).
+        val firstRestored = parcelRoundTrip(savedState!!)
+        assertNotNull(firstRestored)
+        val secondRestored = parcelRoundTrip(firstRestored!!)
+        assertNotNull(secondRestored)
+
+        val restored = createHarness(
+            itemCount = 10,
+            orientation = LoopingLayoutManager.VERTICAL,
+            viewportHeight = 400,
+            itemSize = 100,
+            performInitialLayout = false
+        )
+        restored.layoutManager.onRestoreInstanceState(secondRestored)
+        restored.layout()
+
+        assertEquals(1, restored.layoutManager.topLeftIndex)
+        assertEquals(-50, restored.layoutManager.getDecoratedTop(restored.layoutManager.findViewByPosition(1)!!))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun parcelRoundTrip(parcelable: Parcelable): Parcelable? {
+        val parcel = Parcel.obtain()
+        return try {
+            parcel.writeParcelable(parcelable, 0)
+            parcel.setDataPosition(0)
+            parcel.readParcelable(parcelable.javaClass.classLoader)
+        } finally {
+            parcel.recycle()
+        }
     }
 
     @Test
