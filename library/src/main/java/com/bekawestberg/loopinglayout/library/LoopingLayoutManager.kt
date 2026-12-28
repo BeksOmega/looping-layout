@@ -1240,6 +1240,7 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
             anchorIndex = parcel.readInt()
             scrollOffset = parcel.readInt()
             adapterDirection = parcel.readInt()
+            hasBeenInitialized = parcel.readInt() != 0
         }
 
         public constructor(
@@ -1306,6 +1307,7 @@ public open class LoopingLayoutManager : LayoutManager, RecyclerView.SmoothScrol
             parcel.writeInt(anchorIndex)
             parcel.writeInt(scrollOffset)
             parcel.writeInt(adapterDirection)
+            parcel.writeInt(if (hasBeenInitialized) 1 else 0)
         }
 
         public override fun describeContents(): Int {
