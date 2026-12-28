@@ -64,23 +64,18 @@ class AdapterGeneric (
         params.width = mSizes?.get(position) ?: 250
         params.height = mSizes?.get(position) ?: 250
         if (params is ViewGroup.MarginLayoutParams) {
-            val margin = mMargins?.get(position)
-            params.setMargins(
-                    margin?.left ?: 0,
-                    margin?.top ?: 0,
-                    margin?.right ?: 0,
-                    margin?.bottom ?: 0
-            )
+            val margin = mMargins?.get(position) ?: Rect()
+            params.setMargins(margin.left, margin.top, margin.right, margin.bottom)
         }
         v.layoutParams = params
 
         Log.v(TAG, "binding")
     }
 
-    fun updateData(dataSet: Array<String>, sizes: Array<Int>?, margins: Array<Rect>? = null) {
+    fun updateData(dataSet: Array<String>, sizes: Array<Int>?) {
         mDataset = dataSet
         mSizes = sizes
-        mMargins = margins
+        mMargins = null
     }
 
     // Return the size of your data set (invoked by the layout manager)
