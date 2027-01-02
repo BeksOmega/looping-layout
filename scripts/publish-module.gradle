@@ -21,7 +21,7 @@ afterEvaluate {
                 artifactId = PUBLISH_ARTIFACT_ID
                 version = PUBLISH_VERSION
 
-                // Two artifacts, the `aar` (or `jar`) and the sources
+                // Publish the release component (AAR, sources JAR, Javadoc JAR)
                 if (project.plugins.findPlugin("com.android.library")) {
                     from components.release
                 } else {
@@ -52,9 +52,15 @@ afterEvaluate {
                     scm {
                         connection = 'scm:git:github.com/BeksOmega/looping-layout.git'
                         developerConnection = 'scm:git:ssh://github.com/BeksOmega/looping-layout.git'
-                        url = 'https://github.com/getstream/stream-chat-android/tree/master'
+                        url = 'https://github.com/BeksOmega/looping-layout/tree/master'
                     }
                 }
+            }
+        }
+        repositories {
+            maven {
+                name = 'staging'
+                url = layout.buildDirectory.dir('staging-repo')
             }
         }
     }

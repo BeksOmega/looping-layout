@@ -1,0 +1,111 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate tag matches PUBLISH_VERSION
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${TAG_NAME#v}"
+          PUBLISH_VERSION="$(sed -n "s/^[[:space:]]*PUBLISH_VERSION[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" library/build.gradle | head -n 1)"
+          if [ -z "$PUBLISH_VERSION" ]; then
+            echo "::error::Could not determine PUBLISH_VERSION from library/build.gradle"
+            exit 1
+          fi
+          if [ "$TAG_VERSION" != "$PUBLISH_VERSION" ]; then
+            echo "::error::Tag version '$TAG_VERSION' (from '$TAG_NAME') does not match PUBLISH_VERSION '$PUBLISH_VERSION' in library/build.gradle"
+            exit 1
+          fi
+          echo "Verified tag '$TAG_NAME' matches PUBLISH_VERSION '$PUBLISH_VERSION'."
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Stage release publication
+        run: ./gradlew :library:publishReleasePublicationToStagingRepository
+
+  publish:
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish to Maven Central
+        env:
+          OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
+          SONATYPE_STAGING_PROFILE_ID: ${{ secrets.SONATYPE_STAGING_PROFILE_ID }}
+          SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: ./gradlew :library:publishReleasePublicationToStagingRepository :library:publishReleasePublicationToSonatypeRepository closeAndReleaseSonatypeStagingRepository
+
+      - name: Collect artifacts and generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          find library/build/staging-repo -type f \( -name '*.aar' -o -name '*.jar' \) \
+            -exec cp -t release-artifacts {} +
+
+          (
+            cd release-artifacts
+            sha256sum *.aar *.jar > SHA256SUMS.txt
+          )
+          cat release-artifacts/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            release-artifacts/*.aar
+            release-artifacts/*.jar
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG_NAME" \
+            release-artifacts/*.aar \
+            release-artifacts/*.jar \
+            release-artifacts/SHA256SUMS.txt \
+            --title "$TAG_NAME" \
+            --generate-notes

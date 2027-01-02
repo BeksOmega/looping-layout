@@ -11,20 +11,33 @@ if (secretPropsFile.exists()) {
     Properties p = new Properties()
     new FileInputStream(secretPropsFile).withCloseable { is -> p.load(is) }
     p.each { name, value -> ext[name] = value }
-} else {
-    // Use system environment variables
-    ext["ossrhUsername"] = System.getenv('OSSRH_USERNAME')
-    ext["ossrhPassword"] = System.getenv('OSSRH_PASSWORD')
-    ext["sonatypeStagingProfileId"] = System.getenv('SONATYPE_STAGING_PROFILE_ID')
-    ext["signing.keyId"] = System.getenv('SIGNING_KEY_ID')
-    ext["signing.password"] = System.getenv('SIGNING_PASSWORD')
-    ext["signing.key"] = System.getenv('SIGNING_KEY')
+}
+
+// Fall back individually to system environment variables for any missing keys
+def envFallback = [
+        "ossrhUsername"           : "OSSRH_USERNAME",
+        "ossrhPassword"           : "OSSRH_PASSWORD",
+        "sonatypeStagingProfileId": "SONATYPE_STAGING_PROFILE_ID",
+        "signing.keyId"           : "SIGNING_KEY_ID",
+        "signing.password"        : "SIGNING_PASSWORD",
+        "signing.key"             : "SIGNING_KEY",
+]
+
+envFallback.each { propName, envName ->
+    if (!ext[propName]) {
+        def envValue = System.getenv(envName)
+        if (envValue) {
+            ext[propName] = envValue
+        }
+    }
 }
 
 // Set up Sonatype repository
 nexusPublishing {
     repositories {
         sonatype {
+            nexusUrl.set(uri("https://ossrh-staging-api.central.sonatype.com/service/local/"))
+            snapshotRepositoryUrl.set(uri("https://central.sonatype.com/repository/maven-snapshots/"))
             stagingProfileId = sonatypeStagingProfileId
             username = ossrhUsername
             password = ossrhPassword
