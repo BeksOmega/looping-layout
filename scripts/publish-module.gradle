@@ -1,11 +1,6 @@
 apply plugin: 'maven-publish'
 apply plugin: 'signing'
 
-tasks.withType(AbstractArchiveTask).configureEach {
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
-}
-
 if (!project.plugins.findPlugin("com.android.library")) {
     tasks.register('androidSourcesJar', Jar) {
         archiveClassifier.set('sources')
@@ -26,34 +21,9 @@ afterEvaluate {
                 artifactId = PUBLISH_ARTIFACT_ID
                 version = PUBLISH_VERSION
 
-                // Publish the release component (AAR, sources JAR, Javadoc JAR).
-                // When prebuiltArtifactsDir is provided (e.g., in CI's publish job), replace the
-                // publication artifacts with the exact downloaded, checksummed, and attested files
-                // while retaining the component's POM dependencies.
+                // Publish the release component (AAR, sources JAR, Javadoc JAR)
                 if (project.plugins.findPlugin("com.android.library")) {
                     from components.release
-                    if (project.hasProperty('prebuiltArtifactsDir')) {
-                        def prebuiltDir = rootProject.file(project.property('prebuiltArtifactsDir'))
-                        setArtifacts([
-                                [
-                                        source   : new File(prebuiltDir, "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar"),
-                                        extension: 'aar',
-                                ],
-                                [
-                                        source    : new File(prebuiltDir, "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar"),
-                                        classifier: 'sources',
-                                        extension : 'jar',
-                                ],
-                                [
-                                        source    : new File(prebuiltDir, "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar"),
-                                        classifier: 'javadoc',
-                                        extension : 'jar',
-                                ],
-                        ])
-                        tasks.withType(GenerateModuleMetadata).configureEach {
-                            enabled = false
-                        }
-                    }
                 } else {
                     from components.java
                     artifact tasks.named('androidSourcesJar')

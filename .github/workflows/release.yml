@@ -31,7 +31,6 @@ jobs:
             echo "::error::Tag version '$TAG_VERSION' (from '$TAG_NAME') does not match PUBLISH_VERSION '$PUBLISH_VERSION' in library/build.gradle"
             exit 1
           fi
-          echo "PUBLISH_VERSION=$PUBLISH_VERSION" >> "$GITHUB_ENV"
           echo "Verified tag '$TAG_NAME' matches PUBLISH_VERSION '$PUBLISH_VERSION'."
 
       - name: Set up JDK 17
@@ -46,59 +45,6 @@ jobs:
       - name: Stage release publication
         run: ./gradlew :library:publishReleasePublicationToStagingRepository
 
-      - name: Collect artifacts and generate SHA-256 checksums
-        run: |
-          set -euo pipefail
-          PUBLISH_GROUP_ID="$(sed -n "s/^[[:space:]]*PUBLISH_GROUP_ID[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" library/build.gradle | head -n 1)"
-          if [ -z "$PUBLISH_GROUP_ID" ]; then
-            echo "::error::Could not determine PUBLISH_GROUP_ID from library/build.gradle"
-            exit 1
-          fi
-          PUBLISH_ARTIFACT_ID="$(sed -n "s/^[[:space:]]*PUBLISH_ARTIFACT_ID[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" library/build.gradle | head -n 1)"
-          if [ -z "$PUBLISH_ARTIFACT_ID" ]; then
-            echo "::error::Could not determine PUBLISH_ARTIFACT_ID from library/build.gradle"
-            exit 1
-          fi
-
-          GROUP_PATH="${PUBLISH_GROUP_ID//.//}"
-          STAGING_DIR="library/build/staging-repo/${GROUP_PATH}/${PUBLISH_ARTIFACT_ID}/${PUBLISH_VERSION}"
-          AAR_FILE="${STAGING_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar"
-          SOURCES_JAR="${STAGING_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar"
-          JAVADOC_JAR="${STAGING_DIR}/${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar"
-
-          if [ ! -f "$AAR_FILE" ]; then
-            echo "::error::Expected release AAR not found at '$AAR_FILE'"
-            exit 1
-          fi
-          if [ ! -f "$SOURCES_JAR" ]; then
-            echo "::error::Expected sources JAR not found at '$SOURCES_JAR'"
-            exit 1
-          fi
-          if [ ! -f "$JAVADOC_JAR" ]; then
-            echo "::error::Expected Javadoc JAR not found at '$JAVADOC_JAR'"
-            exit 1
-          fi
-
-          mkdir -p release-artifacts
-          cp "$AAR_FILE" "$SOURCES_JAR" "$JAVADOC_JAR" release-artifacts/
-
-          (
-            cd release-artifacts
-            sha256sum \
-              "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}.aar" \
-              "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-sources.jar" \
-              "${PUBLISH_ARTIFACT_ID}-${PUBLISH_VERSION}-javadoc.jar" \
-              > SHA256SUMS.txt
-          )
-          cat release-artifacts/SHA256SUMS.txt
-
-      - name: Upload release artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: library-release-artifacts-${{ github.run_id }}
-          path: release-artifacts/
-          if-no-files-found: error
-
   publish:
     needs: build-and-verify
     runs-on: ubuntu-latest
@@ -111,25 +57,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
-      - name: Download release artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: library-release-artifacts-${{ github.run_id }}
-          path: release-artifacts
-
-      - name: Verify SHA-256 checksums
-        run: |
-          set -euo pipefail
-          cd release-artifacts
-          sha256sum -c SHA256SUMS.txt
-
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: |
-            release-artifacts/*.aar
-            release-artifacts/*.jar
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -148,7 +75,27 @@ jobs:
           SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: ./gradlew publishReleasePublicationToSonatypeRepository closeAndReleaseSonatypeStagingRepository -PprebuiltArtifactsDir=release-artifacts
+        run: ./gradlew :library:publishReleasePublicationToStagingRepository :library:publishReleasePublicationToSonatypeRepository closeAndReleaseSonatypeStagingRepository
+
+      - name: Collect artifacts and generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          find library/build/staging-repo -type f \( -name '*.aar' -o -name '*.jar' \) \
+            -exec cp -t release-artifacts {} +
+
+          (
+            cd release-artifacts
+            sha256sum *.aar *.jar > SHA256SUMS.txt
+          )
+          cat release-artifacts/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            release-artifacts/*.aar
+            release-artifacts/*.jar
 
       - name: Create GitHub Release
         env:
